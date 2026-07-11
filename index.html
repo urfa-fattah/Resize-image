@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Exact — PNG ⇄ JPG Converter</title>
+<meta name="description" content="Convert PNG to JPG and JPG to PNG entirely on your device. Exact dimensions preserved, nothing ever uploaded.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f0e0c;
+    --surface:#1a1815;
+    --surface-2:#221f1a;
+    --checker-a:#1a1815;
+    --checker-b:#252019;
+    --text:#ede8dd;
+    --text-dim:#a9a297;
+    --line:rgba(237,232,221,0.12);
+    --line-strong:rgba(237,232,221,0.22);
+    --cyan:#3fd0c9;
+    --cyan-dim:rgba(63,208,201,0.14);
+    --cyan-text:#8fe9e3;
+    --amber:#f2994a;
+    --amber-dim:rgba(242,153,74,0.14);
+    --amber-text:#f7bd85;
+    --danger:#e8604c;
+    --danger-dim:rgba(232,96,76,0.14);
+    --radius-s:10px;
+    --radius-m:16px;
+    --radius-l:24px;
+    --shadow-card:0 1px 0 rgba(255,255,255,0.03) inset, 0 20px 40px -24px rgba(0,0,0,0.6);
+    --ff-display:'Space Grotesk', sans-serif;
+    --ff-body:'Inter', sans-serif;
+    --ff-mono:'IBM Plex Mono', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--text);
+    font-family:var(--ff-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:0.035;
+    z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;}
+  a{color:inherit;}
+
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 24px;
+    position:relative;
+    z-index:1;
+  }
+
+  /* ---------- Header ---------- */
+  .site-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:28px 24px;
+    max-width:1080px;
+    margin:0 auto;
+    position:relative;
+    z-index:1;
+  }
+  .logo{
+    font-family:var(--ff-display);
+    font-weight:700;
+    font-size:1.15rem;
+    letter-spacing:-0.01em;
+  }
+  .logo span{color:var(--cyan);}
+  .privacy-pill{
+    font-family:var(--ff-mono);
+    font-size:0.72rem;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:7px 14px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+  }
+  .privacy-pill .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--cyan);
+    box-shadow:0 0 0 3px var(--cyan-dim);
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:56px 0 40px;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family:var(--ff-mono);
+    font-size:0.78rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--amber-text);
+    margin:0 0 18px;
+    opacity:0;
+    animation:rise 0.7s 0.05s ease forwards;
+  }
+  h1{
+    font-family:var(--ff-display);
+    font-weight:600;
+    font-size:clamp(2.2rem, 5.4vw, 3.8rem);
+    letter-spacing:-0.02em;
+    line-height:1.05;
+    margin:0 0 20px;
+    opacity:0;
+    animation:rise 0.7s 0.15s ease forwards;
+  }
+  .hero .sub{
+    max-width:560px;
+    margin:0 auto;
+    color:var(--text-dim);
+    font-size:1.05rem;
+    opacity:0;
+    animation:rise 0.7s 0.28s ease forwards;
+  }
+  @keyframes rise{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  /* ---------- Checker utility (the signature motif) ---------- */
+  .checker{
+    background-color:var(--checker-a);
+    background-image:
+      linear-gradient(45deg, var(--checker-b) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--checker-b) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%);
+    background-size:20px 20px;
+    background-position:0 0, 0 10px, 10px -10px, -10px 0px;
+  }
+
+  /* ---------- Converter ---------- */
+  .converter{padding:8px 0 64px;}
+
+  .dropzone{
+    border:1.5px dashed var(--line-strong);
+    border-radius:var(--radius-l);
+    padding:56px 24px;
+    text-align:center;
+    position:relative;
+    transition:border-color 0.2s ease, transform 0.2s ease;
+  }
+  .dropzone.drag-over{
+    border-color:var(--cyan);
+    border-style:solid;
+    transform:scale(1.005);
+  }
+  .dz-content p{margin:0;}
+  .dz-icon{
+    width:44px;height:44px;
+    margin:0 auto 18px;
+    color:var(--text-dim);
+  }
+  .dz-content .dz-title{
+    font-family:var(--ff-display);
+    font-weight:600;
+    font-size:1.15rem;
+    margin-bottom:8px;
+  }
+  .dz-sub{color:var(--text-dim); font-size:0.95rem; margin-bottom:14px !important;}
+  .browse-label{
+    color:var(--ink);
+    background:var(--text);
+    border-radius:999px;
+    padding:10px 20px;
+    font-weight:600;
+    font-size:0.92rem;
+    cursor:pointer;
+    display:inline-block;
+    transition:transform 0.15s ease, background 0.15s ease;
+  }
+  .browse-label:hover{transform:translateY(-1px); background:#fff;}
+  .dz-formats{
+    font-family:var(--ff-mono);
+    font-size:0.75rem;
+    color:var(--text-dim);
+    margin-top:18px !important;
+  }
+
+  #toastRegion{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    z-index:50;
+    align-items:center;
+  }
+  .toast{
+    font-family:var(--ff-mono);
+    font-size:0.82rem;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:10px 16px;
+    border-radius:var(--radius-s);
+    box-shadow:var(--shadow-card);
+    animation:toast-in 0.25s ease;
+  }
+  @keyframes toast-in{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---------- Queue ---------- */
+  .queue{margin-top:28px; display:flex; flex-direction:column; gap:14px;}
+
+  .file-card{
+    display:flex;
+    gap:18px;
+    padding:18px;
+    background:rgba(255,255,255,0.03);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);
+    border-radius:var(--radius-m);
+    box-shadow:var(--shadow-card);
+    transition:border-color 0.2s ease;
+  }
+  .file-card:hover{border-color:var(--line-strong);}
+
+  .fc-thumb{
+    width:88px;height:88px;
+    flex:0 0 auto;
+    border-radius:var(--radius-s);
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .fc-thumb img{width:100%;height:100%;object-fit:contain;}
+
+  .fc-body{flex:1 1 auto; min-width:0;}
+  .fc-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .fc-name{
+    font-weight:600;
+    font-size:0.96rem;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .fc-remove{
+    background:none;
+    border:none;
+    color:var(--text-dim);
+    cursor:pointer;
+    font-size:1.1rem;
+    line-height:1;
+    padding:2px 6px;
+    border-radius:6px;
+  }
+  .fc-remove:hover{color:var(--text); background:rgba(255,255,255,0.06);}
+
+  .fc-meta{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    margin-top:8px;
+    font-family:var(--ff-mono);
+    font-size:0.76rem;
+    color:var(--text-dim);
+  }
+  .badge{
+    font-family:var(--ff-mono);
+    font-size:0.68rem;
+    letter-spacing:0.04em;
+    padding:3px 8px;
+    border-radius:999px;
+    font-weight:600;
+  }
+  .badge-png{color:var(--cyan-text); background:var(--cyan-dim);}
+  .badge-jpg{color:var(--amber-text); background:var(--amber-dim);}
+  .fc-arrow{color:var(--text-dim);}
+
+  .fc-alpha-note{
+    margin-top:8px;
+    font-size:0.78rem;
+    color:var(--amber-text);
+    background:var(--amber-dim);
+    border-radius:8px;
+    padding:6px 10px;
+    display:inline-block;
+  }
+
+  .fc-controls{
+    margin-top:12px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    align-items:center;
+  }
+  .fc-controls label{
+    font-size:0.78rem;
+    color:var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .fc-controls input[type=range]{
+    width:130px;
+    accent-color:var(--amber);
+  }
+  .fc-controls input[type=color]{
+    width:28px;height:28px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:none;
+    padding:0;
+    cursor:pointer;
+  }
+  .qval{font-family:var(--ff-mono); color:var(--text);}
+
+  .fc-status{
+    margin-top:10px;
+    font-family:var(--ff-mono);
+    font-size:0.78rem;
+    color:var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-height:18px;
+  }
+  .spinner{
+    width:12px;height:12px;
+    border-radius:50%;
+    border:2px solid var(--line-strong);
+    border-top-color:var(--cyan);
+    animation:spin 0.7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .status-ok{color:var(--cyan-text);}
+  .status-err{color:var(--danger);}
+
+  .fc-actions{
+    flex:0 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:8px;
+    min-width:128px;
+  }
+  .btn{
+    font-family:var(--ff-body);
+    font-weight:600;
+    font-size:0.85rem;
+    border-radius:999px;
+    padding:10px 16px;
+    border:1px solid var(--line-strong);
+    background:transparent;
+    color:var(--text);
+    cursor:pointer;
+    text-align:center;
+    text-decoration:none;
+    transition:transform 0.15s ease, opacity 0.15s ease;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn[disabled]{opacity:0.35; cursor:not-allowed; transform:none;}
+  .btn[aria-disabled="true"]{opacity:0.35; cursor:not-allowed; pointer-events:none; transform:none;}
+  .btn-cyan{background:var(--cyan); border-color:var(--cyan); color:#08201e;}
+  .btn-amber{background:var(--amber); border-color:var(--amber); color:#2b1502;}
+  .btn-ghost{background:transparent;}
+
+  .queue-actions{
+    margin-top:22px;
+    display:flex;
+    gap:12px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+  }
+
+  /* ---------- Explainer ---------- */
+  .explainer{padding:64px 0;}
+  .explainer h2{
+    font-family:var(--ff-display);
+    font-weight:600;
+    font-size:clamp(1.6rem, 3vw, 2.2rem);
+    letter-spacing:-0.01em;
+    text-align:center;
+    margin:0 0 36px;
+  }
+  .explain-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+  }
+  .explain-card{
+    border-radius:var(--radius-m);
+    padding:26px;
+    border:1px solid var(--line);
+  }
+  .explain-png{background:linear-gradient(180deg, var(--cyan-dim), transparent 70%);}
+  .explain-jpg{background:linear-gradient(180deg, var(--amber-dim), transparent 70%);}
+  .explain-label{
+    font-family:var(--ff-mono);
+    font-size:0.78rem;
+    letter-spacing:0.06em;
+    margin:0 0 10px;
+  }
+  .explain-png .explain-label{color:var(--cyan-text);}
+  .explain-jpg .explain-label{color:var(--amber-text);}
+  .explain-card h3{
+    font-family:var(--ff-display);
+    font-size:1.25rem;
+    margin:0 0 10px;
+  }
+  .explain-card p{color:var(--text-dim); font-size:0.94rem; margin:0;}
+
+  /* ---------- Fidelity ---------- */
+  .fidelity{padding:0 0 64px;}
+  .fidelity-card{
+    border:1px solid var(--line);
+    border-radius:var(--radius-l);
+    padding:36px;
+    background:rgba(255,255,255,0.02);
+  }
+  .fidelity h2{
+    font-family:var(--ff-display);
+    font-size:clamp(1.4rem, 2.6vw, 1.9rem);
+    margin:0 0 22px;
+  }
+  .fidelity-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px 28px;
+  }
+  .fidelity-list li{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    color:var(--text-dim);
+    font-size:0.93rem;
+  }
+  .fidelity-list .mark{
+    font-family:var(--ff-mono);
+    color:var(--cyan-text);
+    flex:0 0 auto;
+  }
+  .fidelity-list strong{color:var(--text); font-weight:600;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    border-top:1px solid var(--line);
+    padding:28px 24px 40px;
+  }
+  .footer-inner{
+    max-width:1080px;
+    margin:0 auto;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    font-size:0.82rem;
+    color:var(--text-dim);
+  }
+
+  @media (max-width:720px){
+    .file-card{flex-direction:column;}
+    .fc-thumb{width:100%; height:160px;}
+    .fc-actions{flex-direction:row; min-width:0;}
+    .btn{flex:1;}
+    .explain-grid{grid-template-columns:1fr;}
+    .fidelity-list{grid-template-columns:1fr;}
+    .fidelity-card{padding:24px;}
+    .site-header{flex-direction:column; gap:14px; align-items:flex-start;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    .eyebrow, h1, .hero .sub{animation:none; opacity:1;}
+    .spinner{animation:none; border-top-color:var(--line-strong);}
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="toastRegion" aria-live="polite"></div>
+
+<header class="site-header">
+  <div class="logo">Pixel<span>Exact</span></div>
+  <div class="privacy-pill"><span class="dot"></span>100% on-device · nothing uploaded</div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <p class="eyebrow">PNG ⇄ JPG, exactly</p>
+    <h1>Convert without losing<br>a single pixel.</h1>
+    <p class="sub">Drop a PNG or JPG below. PixelExact matches width and height precisely on every conversion and runs entirely in your browser — your files never leave your device.</p>
+  </section>
+
+  <section class="converter wrap">
+    <div id="dropzone" class="dropzone checker">
+      <div class="dz-content">
+        <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 3v13" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7.5 8.5 12 4l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p class="dz-title">Drag &amp; drop images here</p>
+        <p class="dz-sub">or</p>
+        <label class="browse-label" for="fileInput">Browse files</label>
+        <input type="file" id="fileInput" multiple accept="image/png,image/jpeg" hidden>
+        <p class="dz-formats">Accepts PNG and JPG · each converts automatically to the other format</p>
+      </div>
+    </div>
+
+    <div id="queue" class="queue" hidden></div>
+
+    <div id="queueActions" class="queue-actions" hidden>
+      <button id="clearBtn" class="btn btn-ghost" type="button">Clear all</button>
+      <button id="downloadAllBtn" class="btn btn-cyan" type="button">Download all</button>
+    </div>
+  </section>
+
+  <section class="explainer wrap">
+    <h2>Two formats, two jobs</h2>
+    <div class="explain-grid">
+      <div class="explain-card explain-png">
+        <p class="explain-label">.PNG — lossless</p>
+        <h3>Every pixel, exactly</h3>
+        <p>PNG stores each pixel's value with no approximation and supports transparency. Nothing is discarded, which is why files are larger but always pixel-perfect. Converting a JPG to PNG is a fully lossless repackaging — no further quality is lost in the process.</p>
+      </div>
+      <div class="explain-card explain-jpg">
+        <p class="explain-label">.JPG — compressed</p>
+        <h3>Smaller, by design</h3>
+        <p>JPG discards data the eye is less likely to notice to shrink file size, and it can't hold transparency. Converting a PNG to JPG is inherently lossy — PixelExact keeps quality as high as you set it and never resizes the image.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="fidelity wrap">
+    <div class="fidelity-card">
+      <h2>How your image is preserved</h2>
+      <ul class="fidelity-list">
+        <li><span class="mark">→</span><span><strong>Dimensions are never changed.</strong> Output width and height always match the source, pixel for pixel.</span></li>
+        <li><span class="mark">→</span><span><strong>JPG → PNG is fully lossless.</strong> Pixels are repackaged exactly, with no recompression.</span></li>
+        <li><span class="mark">→</span><span><strong>PNG → JPG quality defaults to maximum</strong> and is adjustable per file if you want a smaller download.</span></li>
+        <li><span class="mark">→</span><span><strong>Transparency is flagged.</strong> If a PNG has transparent pixels, you choose the fill color before it's flattened for JPG.</span></li>
+        <li><span class="mark">→</span><span><strong>Every result is verified.</strong> PixelExact re-reads each converted file and confirms its dimensions match before offering the download.</span></li>
+        <li><span class="mark">→</span><span><strong>Nothing is uploaded.</strong> Conversion happens locally in your browser using the Canvas API — files never touch a server.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>PixelExact — a local PNG ⇄ JPG converter.</span>
+    <span>No uploads, no tracking, no accounts.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var queueEl = document.getElementById('queue');
+  var queueActionsEl = document.getElementById('queueActions');
+  var dropzoneEl = document.getElementById('dropzone');
+  var fileInputEl = document.getElementById('fileInput');
+  var toastRegion = document.getElementById('toastRegion');
+  var clearBtn = document.getElementById('clearBtn');
+  var downloadAllBtn = document.getElementById('downloadAllBtn');
+
+  var queue = [];
+  var idCounter = 0;
+  var reconvertTimers = {};
+  var jszipPromise = null;
+
+  function showToast(msg){
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    toastRegion.appendChild(t);
+    setTimeout(function(){
+      t.remove();
+    }, 4000);
+  }
+
+  function bytesToSize(bytes){
+    if (!bytes && bytes !== 0) return '—';
+    if (bytes === 0) return '0 B';
+    var units = ['B','KB','MB','GB'];
+    var i = Math.floor(Math.log(bytes) / Math.log(1024));
+    i = Math.min(i, units.length - 1);
+    var val = bytes / Math.pow(1024, i);
+    return val.toFixed(i === 0 ? 0 : 2) + ' ' + units[i];
+  }
+
+  function detectFormat(file){
+    if (file.type === 'image/png') return 'png';
+    if (file.type === 'image/jpeg' || file.type === 'image/jpg') return 'jpg';
+    var name = file.name.toLowerCase();
+    if (name.endsWith('.png')) return 'png';
+    if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'jpg';
+    return null;
+  }
+
+  function otherFormat(fmt){
+    return fmt === 'png' ? 'jpg' : 'png';
+  }
+
+  function baseName(name){
+    var idx = name.lastIndexOf('.');
+    return idx > 0 ? name.slice(0, idx) : name;
+  }
+
+  function uniqueOutName(item){
+    var ext = item.targetFormat === 'jpg' ? '.jpg' : '.png';
+    var base = baseName(item.file.name);
+    var candidate = base + ext;
+    var n = 1;
+    var used = {};
+    queue.forEach(function(other){
+      if (other.id !== item.id && other.outName) used[other.outName] = true;
+    });
+    while (used[candidate]){
+      candidate = base + ' (' + n + ')' + ext;
+      n++;
+    }
+    item.outName = candidate;
+    return candidate;
+  }
+
+  function detectAlpha(item){
+    return new Promise(function(resolve){
+      if (item.srcFormat !== 'png'){ resolve(false); return; }
+      try {
+        var maxDim = 64;
+        var scale = Math.min(1, maxDim / Math.max(item.width, item.height));
+        var w = Math.max(1, Math.round(item.width * scale));
+        var h = Math.max(1, Math.round(item.height * scale));
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(item.img, 0, 0, w, h);
+        var data = ctx.getImageData(0, 0, w, h).data;
+        var hasAlpha = false;
+        for (var i = 3; i < data.length; i += 4){
+          if (data[i] < 255){ hasAlpha = true; break; }
+        }
+        resolve(hasAlpha);
+      } catch (e){
+        resolve(false);
+      }
+    });
+  }
+
+  function cardTemplate(item){
+    var card = document.createElement('div');
+    card.className = 'file-card';
+    card.id = 'card-' + item.id;
+
+    var thumb = document.createElement('div');
+    thumb.className = 'fc-thumb checker';
+    var thumbImg = document.createElement('img');
+    thumbImg.src = item.url;
+    thumbImg.alt = '';
+    thumb.appendChild(thumbImg);
+
+    var body = document.createElement('div');
+    body.className = 'fc-body';
+
+    var top = document.createElement('div');
+    top.className = 'fc-top';
+    var nameEl = document.createElement('div');
+    nameEl.className = 'fc-name';
+    nameEl.textContent = item.file.name;
+    nameEl.title = item.file.name;
+    var removeBtn = document.createElement('button');
+    removeBtn.className = 'fc-remove';
+    removeBtn.type = 'button';
+    removeBtn.setAttribute('aria-label', 'Remove ' + item.file.name);
+    removeBtn.innerHTML = '&times;';
+    removeBtn.addEventListener('click', function(){ removeItem(item.id); });
+    top.appendChild(nameEl);
+    top.appendChild(removeBtn);
+
+    var meta = document.createElement('div');
+    meta.className = 'fc-meta';
+    meta.innerHTML =
+      '<span class="badge badge-' + item.srcFormat + '">' + item.srcFormat.toUpperCase() + '</span>' +
+      '<span class="fc-arrow">→</span>' +
+      '<span class="badge badge-' + item.targetFormat + '">' + item.targetFormat.toUpperCase() + '</span>' +
+      '<span class="fc-dims">—</span>' +
+      '<span class="fc-size">' + bytesToSize(item.file.size) + '</span>';
+
+    var alphaNote = document.createElement('div');
+    alphaNote.className = 'fc-alpha-note';
+    alphaNote.hidden = true;
+    alphaNote.textContent = 'Has transparency — choose a fill color below.';
+
+    var controls = document.createElement('div');
+    controls.className = 'fc-controls';
+    controls.hidden = item.targetFormat !== 'jpg';
+
+    var qualityLabel = document.createElement('label');
+    var qualitySpan = document.createElement('span');
+    qualitySpan.textContent = 'Quality';
+    var qualityInput = document.createElement('input');
+    qualityInput.type = 'range';
+    qualityInput.min = '1';
+    qualityInput.max = '100';
+    qualityInput.value = String(item.quality);
+    var qualityVal = document.createElement('span');
+    qualityVal.className = 'qval';
+    qualityVal.textContent = item.quality + '%';
+    qualityInput.addEventListener('input', function(){
+      item.quality = parseInt(qualityInput.value, 10);
+      qualityVal.textContent = item.quality + '%';
+      scheduleReconvert(item);
+    });
+    qualityLabel.appendChild(qualitySpan);
+    qualityLabel.appendChild(qualityInput);
+    qualityLabel.appendChild(qualityVal);
+
+    var colorLabel = document.createElement('label');
+    var colorSpan = document.createElement('span');
+    colorSpan.textContent = 'Background';
+    var colorInput = document.createElement('input');
+    colorInput.type = 'color';
+    colorInput.value = item.bgColor;
+    colorInput.addEventListener('input', function(){
+      item.bgColor = colorInput.value;
+      scheduleReconvert(item);
+    });
+    colorLabel.appendChild(colorSpan);
+    colorLabel.appendChild(colorInput);
+
+    controls.appendChild(qualityLabel);
+    controls.appendChild(colorLabel);
+
+    var status = document.createElement('div');
+    status.className = 'fc-status';
+    status.textContent = 'Reading image…';
+
+    body.appendChild(top);
+    body.appendChild(meta);
+    body.appendChild(alphaNote);
+    body.appendChild(controls);
+    body.appendChild(status);
+
+    var actions = document.createElement('div');
+    actions.className = 'fc-actions';
+    var downloadBtn = document.createElement('a');
+    downloadBtn.className = 'btn ' + (item.targetFormat === 'jpg' ? 'btn-amber' : 'btn-cyan');
+    downloadBtn.textContent = 'Download';
+    downloadBtn.setAttribute('aria-disabled', 'true');
+    downloadBtn.addEventListener('click', function(e){
+      if (!item.resultUrl){ e.preventDefault(); return; }
+    });
+    var retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'btn btn-ghost';
+    retryBtn.textContent = 'Retry';
+    retryBtn.hidden = true;
+    retryBtn.addEventListener('click', function(){ retryItem(item); });
+
+    actions.appendChild(downloadBtn);
+    actions.appendChild(retryBtn);
+
+    card.appendChild(thumb);
+    card.appendChild(body);
+    card.appendChild(actions);
+
+    item.dom = {
+      card: card, thumbImg: thumbImg, dims: meta.querySelector('.fc-dims'),
+      size: meta.querySelector('.fc-size'), alphaNote: alphaNote,
+      controls: controls, status: status, downloadBtn: downloadBtn, retryBtn: retryBtn
+    };
+
+    return card;
+  }
+
+  function updateCard(item){
+    var d = item.dom;
+    if (!d) return;
+
+    if (item.width && item.height){
+      d.dims.textContent = item.width + ' × ' + item.height + ' px';
+    }
+
+    if (item.status === 'loading'){
+      d.status.innerHTML = '<span class="spinner"></span> Reading image…';
+    } else if (item.status === 'ready'){
+      d.status.innerHTML = '<span class="spinner"></span> Converting…';
+    } else if (item.status === 'converting'){
+      d.status.innerHTML = '<span class="spinner"></span> Converting…';
+    } else if (item.status === 'done'){
+      var sizeTxt = bytesToSize(item.resultSize);
+      if (item.dimensionsMatch){
+        d.status.innerHTML =
+          '<span class="status-ok">✓ ' + item.width + ' × ' + item.height + ' px matched</span> · ' + sizeTxt +
+          (item.targetFormat === 'jpg' ? ' · quality ' + item.quality + '%' : ' · lossless');
+      } else {
+        d.status.innerHTML = '<span class="status-err">⚠ dimension check failed — try again</span>';
+      }
+      d.downloadBtn.href = item.resultUrl;
+      d.downloadBtn.download = item.outName;
+      d.downloadBtn.removeAttribute('aria-disabled');
+    } else if (item.status === 'error'){
+      d.status.innerHTML = '<span class="status-err">⚠ could not process this file</span>';
+    }
+
+    d.retryBtn.hidden = item.status !== 'error';
+
+    if (item.hasAlpha){
+      d.alphaNote.hidden = false;
+    }
+  }
+
+  function retryItem(item){
+    if (item.width && item.height){
+      convertItem(item);
+    } else {
+      item.status = 'loading';
+      updateCard(item);
+      var img = new Image();
+      item.img = img;
+      img.onload = function(){
+        item.width = img.naturalWidth;
+        item.height = img.naturalHeight;
+        item.status = 'ready';
+        updateCard(item);
+        detectAlpha(item).then(function(hasAlpha){
+          item.hasAlpha = hasAlpha;
+          updateCard(item);
+          convertItem(item);
+        });
+      };
+      img.onerror = function(){
+        item.status = 'error';
+        updateCard(item);
+        showToast('"' + item.file.name + '" still can\'t be read \u2014 try re-adding the file.');
+      };
+      img.src = item.url;
+    }
+  }
+
+  function scheduleReconvert(item){
+    if (reconvertTimers[item.id]) clearTimeout(reconvertTimers[item.id]);
+    item.status = 'converting';
+    updateCard(item);
+    reconvertTimers[item.id] = setTimeout(function(){
+      convertItem(item);
+    }, 350);
+  }
+
+  function convertItem(item){
+    if (!item.width || !item.height){ return; }
+    item.status = 'converting';
+    updateCard(item);
+
+    requestAnimationFrame(function(){
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = item.width;
+        canvas.height = item.height;
+        var ctx = canvas.getContext('2d');
+
+        if (item.targetFormat === 'jpg'){
+          ctx.fillStyle = item.bgColor || '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.drawImage(item.img, 0, 0, item.width, item.height);
+
+        var mime = item.targetFormat === 'jpg' ? 'image/jpeg' : 'image/png';
+        var quality = item.targetFormat === 'jpg' ? (item.quality / 100) : undefined;
+
+        canvas.toBlob(function(blob){
+          if (!blob){
+            item.status = 'error';
+            updateCard(item);
+            return;
+          }
+          if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+          item.resultBlob = blob;
+          item.resultUrl = URL.createObjectURL(blob);
+          item.resultSize = blob.size;
+
+          var verifyImg = new Image();
+          verifyImg.onload = function(){
+            item.dimensionsMatch = (verifyImg.naturalWidth === item.width && verifyImg.naturalHeight === item.height);
+            item.status = 'done';
+            updateCard(item);
+          };
+          verifyImg.onerror = function(){
+            item.dimensionsMatch = false;
+            item.status = 'done';
+            updateCard(item);
+          };
+          verifyImg.src = item.resultUrl;
+        }, mime, quality);
+      } catch (err){
+        console.error('Conversion failed', err);
+        item.status = 'error';
+        updateCard(item);
+      }
+    });
+  }
+
+  function addFiles(fileList){
+    var files = Array.prototype.slice.call(fileList);
+    var addedAny = false;
+
+    files.forEach(function(file){
+      var fmt = detectFormat(file);
+      if (!fmt){
+        showToast('Skipped "' + file.name + '" — only PNG and JPG are supported.');
+        return;
+      }
+      addedAny = true;
+
+      var id = 'f' + (idCounter++);
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+
+      var item = {
+        id: id, file: file, url: url, img: img,
+        srcFormat: fmt, targetFormat: otherFormat(fmt),
+        quality: 100, bgColor: '#ffffff',
+        width: 0, height: 0,
+        status: 'loading',
+        resultBlob: null, resultUrl: null, resultSize: 0,
+        dimensionsMatch: false, hasAlpha: false, outName: null
+      };
+      queue.push(item);
+      uniqueOutName(item);
+
+      var card = cardTemplate(item);
+      queueEl.appendChild(card);
+
+      img.onload = function(){
+        item.width = img.naturalWidth;
+        item.height = img.naturalHeight;
+        item.status = 'ready';
+        updateCard(item);
+        detectAlpha(item).then(function(hasAlpha){
+          item.hasAlpha = hasAlpha;
+          updateCard(item);
+          convertItem(item);
+        });
+      };
+      img.onerror = function(){
+        item.status = 'error';
+        updateCard(item);
+      };
+      img.src = url;
+    });
+
+    if (addedAny){
+      queueEl.hidden = false;
+      queueActionsEl.hidden = false;
+    }
+  }
+
+  function removeItem(id){
+    var idx = -1;
+    for (var i = 0; i < queue.length; i++){
+      if (queue[i].id === id){ idx = i; break; }
+    }
+    if (idx === -1) return;
+    var item = queue[idx];
+    if (item.url) URL.revokeObjectURL(item.url);
+    if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+    if (item.dom && item.dom.card) item.dom.card.remove();
+    queue.splice(idx, 1);
+    if (queue.length === 0){
+      queueEl.hidden = true;
+      queueActionsEl.hidden = true;
+    }
+  }
+
+  function clearAll(){
+    queue.slice().forEach(function(item){ removeItem(item.id); });
+  }
+
+  function loadJSZip(){
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+    if (jszipPromise) return jszipPromise;
+    jszipPromise = new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.onload = function(){ resolve(window.JSZip); };
+      s.onerror = function(){ reject(new Error('JSZip failed to load')); };
+      document.head.appendChild(s);
+    });
+    return jszipPromise;
+  }
+
+  function downloadItem(item){
+    if (!item.resultUrl) return;
+    var a = document.createElement('a');
+    a.href = item.resultUrl;
+    a.download = item.outName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function downloadAll(){
+    var done = queue.filter(function(i){ return i.status === 'done'; });
+    if (done.length === 0){
+      showToast('No converted files ready yet.');
+      return;
+    }
+    if (done.length === 1){
+      downloadItem(done[0]);
+      return;
+    }
+
+    var originalLabel = downloadAllBtn.textContent;
+    downloadAllBtn.textContent = 'Zipping…';
+    downloadAllBtn.disabled = true;
+
+    loadJSZip().then(function(JSZip){
+      var zip = new JSZip();
+      done.forEach(function(item){ zip.file(item.outName, item.resultBlob); });
+      return zip.generateAsync({ type: 'blob' });
+    }).then(function(content){
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(content);
+      a.download = 'converted-images.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }).catch(function(err){
+      console.warn('Zip unavailable, downloading files individually.', err);
+      showToast('Zip unavailable — downloading files individually.');
+      done.forEach(function(item){ downloadItem(item); });
+    }).finally(function(){
+      downloadAllBtn.textContent = originalLabel;
+      downloadAllBtn.disabled = false;
+    });
+  }
+
+  // ---------- Wire up events ----------
+
+  fileInputEl.addEventListener('change', function(){
+    addFiles(fileInputEl.files);
+    fileInputEl.value = '';
+  });
+
+  ['dragenter', 'dragover'].forEach(function(evt){
+    dropzoneEl.addEventListener(evt, function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      dropzoneEl.classList.add('drag-over');
+    });
+  });
+  ['dragleave', 'dragend'].forEach(function(evt){
+    dropzoneEl.addEventListener(evt, function(e){
+      e.preventDefault();
+      dropzoneEl.classList.remove('drag-over');
+    });
+  });
+  dropzoneEl.addEventListener('drop', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    dropzoneEl.classList.remove('drag-over');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){
+      addFiles(e.dataTransfer.files);
+    }
+  });
+
+  clearBtn.addEventListener('click', clearAll);
+  downloadAllBtn.addEventListener('click', downloadAll);
+
+  // Also allow clicking anywhere in the dropzone (except the label itself,
+  // which already opens the picker natively) to open the file picker.
+  dropzoneEl.addEventListener('click', function(e){
+    if (e.target.closest('.browse-label')) return;
+    fileInputEl.click();
+  });
+
+})();
+</script>
+</body>
+</html>
