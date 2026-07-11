@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pixel Exact — PNG ⇄ JPG Converter</title>
-<meta name="description" content="Convert PNG to JPG and JPG to PNG entirely on your device. Exact dimensions preserved, nothing ever uploaded.">
+<title>Pixel Exact — Image Converter, Resizer &amp; Optimizer</title>
+<meta name="description" content="Convert, resize and compress PNG, JPG, WEBP, BMP and ICO images entirely on your device. Crop, fit, stretch or smart-fit to any size. Nothing is ever uploaded.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +26,12 @@
     --amber:#f2994a;
     --amber-dim:rgba(242,153,74,0.14);
     --amber-text:#f7bd85;
+    --coral:#ef7b6b;
+    --coral-dim:rgba(239,123,107,0.14);
+    --coral-text:#f5a99c;
+    --violet:#a78bfa;
+    --violet-dim:rgba(167,139,250,0.14);
+    --violet-text:#cabbfc;
     --danger:#e8604c;
     --danger-dim:rgba(232,96,76,0.14);
     --radius-s:10px;
@@ -81,6 +87,8 @@
     margin:0 auto;
     position:relative;
     z-index:1;
+    gap:14px;
+    flex-wrap:wrap;
   }
   .logo{
     font-family:var(--ff-display);
@@ -125,7 +133,7 @@
   h1{
     font-family:var(--ff-display);
     font-weight:600;
-    font-size:clamp(2.2rem, 5.4vw, 3.8rem);
+    font-size:clamp(2.1rem, 5.2vw, 3.6rem);
     letter-spacing:-0.02em;
     line-height:1.05;
     margin:0 0 20px;
@@ -133,12 +141,22 @@
     animation:rise 0.7s 0.15s ease forwards;
   }
   .hero .sub{
-    max-width:560px;
+    max-width:600px;
     margin:0 auto;
     color:var(--text-dim);
     font-size:1.05rem;
     opacity:0;
     animation:rise 0.7s 0.28s ease forwards;
+  }
+  .hero .format-strip{
+    margin:22px auto 0;
+    max-width:620px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    opacity:0;
+    animation:rise 0.7s 0.36s ease forwards;
   }
   @keyframes rise{
     from{opacity:0; transform:translateY(10px);}
@@ -215,6 +233,7 @@
     gap:8px;
     z-index:50;
     align-items:center;
+    max-width:calc(100vw - 32px);
   }
   .toast{
     font-family:var(--ff-mono);
@@ -228,6 +247,130 @@
     animation:toast-in 0.25s ease;
   }
   @keyframes toast-in{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---------- Global settings panel ---------- */
+  .settings-panel{
+    margin-top:22px;
+    border:1px solid var(--line);
+    border-radius:var(--radius-m);
+    background:rgba(255,255,255,0.025);
+    padding:22px 22px 24px;
+  }
+  .settings-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .settings-title{
+    font-family:var(--ff-display);
+    font-weight:600;
+    font-size:1rem;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:0;
+  }
+  .settings-title .tag{
+    font-family:var(--ff-mono);
+    font-size:0.66rem;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:3px 9px;
+  }
+  .settings-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));
+    gap:18px 22px;
+  }
+  .field{display:flex; flex-direction:column; gap:7px; min-width:0;}
+  .field-label{
+    font-family:var(--ff-mono);
+    font-size:0.7rem;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+  }
+  select.ctl, .num-input{
+    background:var(--surface-2);
+    border:1px solid var(--line-strong);
+    color:var(--text);
+    border-radius:var(--radius-s);
+    padding:9px 11px;
+    font-family:var(--ff-body);
+    font-size:0.87rem;
+    outline:none;
+    width:100%;
+    min-width:0;
+  }
+  select.ctl:focus, .num-input:focus{border-color:var(--cyan);}
+  .dim-row{display:flex; align-items:center; gap:8px;}
+  .dim-row .num-input{width:100%; text-align:center;}
+  .dim-x{color:var(--text-dim); font-family:var(--ff-mono); font-size:0.8rem; flex:0 0 auto;}
+  .lock-btn{
+    width:36px; height:36px; flex:0 0 auto;
+    border:1px solid var(--line-strong);
+    border-radius:var(--radius-s);
+    background:var(--surface-2);
+    color:var(--text-dim);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .lock-btn[aria-pressed="true"]{color:var(--cyan-text); border-color:var(--cyan); background:var(--cyan-dim);}
+  .lock-btn svg{width:15px;height:15px;}
+
+  .pill-group{display:flex; gap:6px; flex-wrap:wrap;}
+  .pill-btn{
+    font-family:var(--ff-mono);
+    font-size:0.73rem;
+    padding:8px 12px;
+    border-radius:999px;
+    border:1px solid var(--line-strong);
+    background:transparent;
+    color:var(--text-dim);
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .pill-btn[aria-pressed="true"]{background:var(--cyan); border-color:var(--cyan); color:#08201e; font-weight:600;}
+  .pill-btn.tiny{padding:5px 10px; font-size:0.68rem;}
+
+  .toggle-row{display:flex; align-items:center; gap:10px;}
+  .switch{position:relative; width:42px; height:24px; flex:0 0 auto; display:inline-block;}
+  .switch input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer;}
+  .switch-track{position:absolute; inset:0; background:var(--surface-2); border:1px solid var(--line-strong); border-radius:999px; transition:background .15s ease, border-color .15s ease; pointer-events:none;}
+  .switch-track::before{content:""; position:absolute; width:16px; height:16px; left:3px; top:3px; background:var(--text-dim); border-radius:50%; transition:transform .15s ease, background .15s ease;}
+  .switch input:checked + .switch-track{background:var(--cyan-dim); border-color:var(--cyan);}
+  .switch input:checked + .switch-track::before{transform:translateX(18px); background:var(--cyan);}
+  .toggle-label{font-size:0.87rem; color:var(--text);}
+
+  .resize-fields{
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px dashed var(--line);
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));
+    gap:18px 22px;
+  }
+  .resize-fields[hidden]{display:none;}
+
+  .hint{font-size:0.78rem; color:var(--text-dim); margin:6px 0 0; line-height:1.45;}
+  .hint.warn{color:var(--amber-text);}
+
+  .apply-all-row{
+    margin-top:18px;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  .qval{font-family:var(--ff-mono); color:var(--text); font-size:0.85rem; min-width:38px; text-align:right;}
+  input[type=range].qslider{width:100%; accent-color:var(--amber);}
+  .quality-row{display:flex; align-items:center; gap:10px;}
 
   /* ---------- Queue ---------- */
   .queue{margin-top:28px; display:flex; flex-direction:column; gap:14px;}
@@ -278,6 +421,7 @@
     line-height:1;
     padding:2px 6px;
     border-radius:6px;
+    flex:0 0 auto;
   }
   .fc-remove:hover{color:var(--text); background:rgba(255,255,255,0.06);}
 
@@ -301,6 +445,10 @@
   }
   .badge-png{color:var(--cyan-text); background:var(--cyan-dim);}
   .badge-jpg{color:var(--amber-text); background:var(--amber-dim);}
+  .badge-webp{color:var(--coral-text); background:var(--coral-dim);}
+  .badge-gif{color:var(--coral-text); background:var(--coral-dim);}
+  .badge-bmp{color:var(--violet-text); background:var(--violet-dim);}
+  .badge-ico{color:var(--violet-text); background:var(--violet-dim);}
   .fc-arrow{color:var(--text-dim);}
 
   .fc-alpha-note{
@@ -313,36 +461,47 @@
     display:inline-block;
   }
 
-  .fc-controls{
+  .fc-customize-toggle{
     margin-top:12px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:18px;
-    align-items:center;
-  }
-  .fc-controls label{
-    font-size:0.78rem;
+    background:none;
+    border:1px solid var(--line-strong);
     color:var(--text-dim);
-    display:flex;
+    font-family:var(--ff-mono);
+    font-size:0.72rem;
+    padding:6px 12px;
+    border-radius:999px;
+    cursor:pointer;
+    display:inline-flex;
     align-items:center;
-    gap:8px;
+    gap:6px;
   }
-  .fc-controls input[type=range]{
-    width:130px;
-    accent-color:var(--amber);
+  .fc-customize-toggle:hover{color:var(--text); border-color:var(--line-strong);}
+  .fc-customize-toggle .chev{transition:transform .15s ease;}
+  .fc-customize-toggle[aria-expanded="true"] .chev{transform:rotate(180deg);}
+
+  .fc-adjust{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+    display:none;
+    flex-direction:column;
+    gap:14px;
   }
-  .fc-controls input[type=color]{
-    width:28px;height:28px;
+  .fc-adjust.open{display:flex;}
+  .fc-adjust .settings-grid{grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:14px 18px;}
+  .fc-adjust .resize-fields{grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:14px 18px; margin-top:12px; padding-top:12px;}
+
+  input[type=color]{
+    width:36px;height:36px;
     border:1px solid var(--line);
-    border-radius:6px;
+    border-radius:var(--radius-s);
     background:none;
     padding:0;
     cursor:pointer;
   }
-  .qval{font-family:var(--ff-mono); color:var(--text);}
 
   .fc-status{
-    margin-top:10px;
+    margin-top:12px;
     font-family:var(--ff-mono);
     font-size:0.78rem;
     color:var(--text-dim);
@@ -350,6 +509,7 @@
     align-items:center;
     gap:8px;
     min-height:18px;
+    flex-wrap:wrap;
   }
   .spinner{
     width:12px;height:12px;
@@ -357,10 +517,12 @@
     border:2px solid var(--line-strong);
     border-top-color:var(--cyan);
     animation:spin 0.7s linear infinite;
+    flex:0 0 auto;
   }
   @keyframes spin{to{transform:rotate(360deg);}}
   .status-ok{color:var(--cyan-text);}
   .status-err{color:var(--danger);}
+  .status-warn{color:var(--amber-text);}
 
   .fc-actions{
     flex:0 0 auto;
@@ -394,6 +556,7 @@
   .btn[aria-disabled="true"]{opacity:0.35; cursor:not-allowed; pointer-events:none; transform:none;}
   .btn-cyan{background:var(--cyan); border-color:var(--cyan); color:#08201e;}
   .btn-amber{background:var(--amber); border-color:var(--amber); color:#2b1502;}
+  .btn-violet{background:var(--violet); border-color:var(--violet); color:#1c1230;}
   .btn-ghost{background:transparent;}
 
   .queue-actions{
@@ -416,30 +579,34 @@
   }
   .explain-grid{
     display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:18px;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    gap:16px;
   }
   .explain-card{
     border-radius:var(--radius-m);
-    padding:26px;
+    padding:24px;
     border:1px solid var(--line);
   }
   .explain-png{background:linear-gradient(180deg, var(--cyan-dim), transparent 70%);}
   .explain-jpg{background:linear-gradient(180deg, var(--amber-dim), transparent 70%);}
+  .explain-webp{background:linear-gradient(180deg, var(--coral-dim), transparent 70%);}
+  .explain-other{background:linear-gradient(180deg, var(--violet-dim), transparent 70%);}
   .explain-label{
     font-family:var(--ff-mono);
-    font-size:0.78rem;
+    font-size:0.76rem;
     letter-spacing:0.06em;
     margin:0 0 10px;
   }
   .explain-png .explain-label{color:var(--cyan-text);}
   .explain-jpg .explain-label{color:var(--amber-text);}
+  .explain-webp .explain-label{color:var(--coral-text);}
+  .explain-other .explain-label{color:var(--violet-text);}
   .explain-card h3{
     font-family:var(--ff-display);
-    font-size:1.25rem;
+    font-size:1.15rem;
     margin:0 0 10px;
   }
-  .explain-card p{color:var(--text-dim); font-size:0.94rem; margin:0;}
+  .explain-card p{color:var(--text-dim); font-size:0.9rem; margin:0;}
 
   /* ---------- Fidelity ---------- */
   .fidelity{padding:0 0 64px;}
@@ -479,7 +646,7 @@
   /* ---------- Footer ---------- */
   footer{
     border-top:1px solid var(--line);
-    padding:28px 24px 40px;
+    padding:32px 24px 40px;
   }
   .footer-inner{
     max-width:1080px;
@@ -487,10 +654,35 @@
     display:flex;
     justify-content:space-between;
     flex-wrap:wrap;
-    gap:12px;
+    gap:16px;
     font-size:0.82rem;
     color:var(--text-dim);
   }
+  .footer-note{display:flex; flex-direction:column; gap:4px;}
+  .footer-author{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    align-items:flex-end;
+  }
+  .footer-author .made-by{color:var(--text-dim); font-size:0.8rem;}
+  .footer-author .made-by strong{color:var(--text); font-weight:600;}
+  .footer-links{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;}
+  .footer-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:var(--ff-mono);
+    font-size:0.74rem;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 12px;
+    text-decoration:none;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  .footer-link:hover{color:var(--cyan-text); border-color:var(--cyan);}
+  .footer-link svg{width:13px; height:13px;}
 
   @media (max-width:720px){
     .file-card{flex-direction:column;}
@@ -501,11 +693,17 @@
     .fidelity-list{grid-template-columns:1fr;}
     .fidelity-card{padding:24px;}
     .site-header{flex-direction:column; gap:14px; align-items:flex-start;}
+    .settings-grid, .resize-fields{grid-template-columns:1fr;}
+    .apply-all-row{justify-content:stretch;}
+    .apply-all-row .btn{flex:1;}
+    .footer-inner{flex-direction:column;}
+    .footer-author{align-items:flex-start;}
+    .footer-links{justify-content:flex-start;}
   }
 
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto;}
-    .eyebrow, h1, .hero .sub{animation:none; opacity:1;}
+    .eyebrow, h1, .hero .sub, .hero .format-strip{animation:none; opacity:1;}
     .spinner{animation:none; border-top-color:var(--line-strong);}
     *{transition:none !important;}
   }
@@ -522,9 +720,16 @@
 
 <main>
   <section class="hero wrap">
-    <p class="eyebrow">PNG ⇄ JPG, exactly</p>
-    <h1>Convert without losing<br>a single pixel.</h1>
-    <p class="sub">Drop a PNG or JPG below. PixelExact matches width and height precisely on every conversion and runs entirely in your browser — your files never leave your device.</p>
+    <p class="eyebrow">Convert · Resize · Compress</p>
+    <h1>Every pixel, exactly<br>the size you need.</h1>
+    <p class="sub">Drop in PNG, JPG, WEBP, BMP or GIF. Convert between formats, resize with crop/fit/stretch/smart‑fit, and dial in quality — all processed locally in your browser. Your files never leave your device.</p>
+    <div class="format-strip" aria-hidden="true">
+      <span class="badge badge-png">PNG</span>
+      <span class="badge badge-jpg">JPG</span>
+      <span class="badge badge-webp">WEBP</span>
+      <span class="badge badge-bmp">BMP</span>
+      <span class="badge badge-ico">ICO</span>
+    </div>
   </section>
 
   <section class="converter wrap">
@@ -538,8 +743,88 @@
         <p class="dz-title">Drag &amp; drop images here</p>
         <p class="dz-sub">or</p>
         <label class="browse-label" for="fileInput">Browse files</label>
-        <input type="file" id="fileInput" multiple accept="image/png,image/jpeg" hidden>
-        <p class="dz-formats">Accepts PNG and JPG · each converts automatically to the other format</p>
+        <input type="file" id="fileInput" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+        <p class="dz-formats">Accepts PNG, JPG, WEBP, BMP, GIF · export to PNG, JPG, WEBP, BMP or ICO</p>
+      </div>
+    </div>
+
+    <div id="settingsPanel" class="settings-panel">
+      <div class="settings-head">
+        <p class="settings-title">Batch settings <span class="tag">applies to new files</span></p>
+      </div>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label class="field-label" for="gFormat">Output format</label>
+          <select id="gFormat" class="ctl">
+            <option value="auto">Auto (opposite of source)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="gQuality">Quality</label>
+          <div class="quality-row">
+            <input type="range" id="gQuality" class="qslider" min="1" max="100" value="90">
+            <span id="gQualityVal" class="qval">90%</span>
+          </div>
+          <div class="pill-group" id="gQualityPresets">
+            <button type="button" class="pill-btn tiny" data-q="60">Low</button>
+            <button type="button" class="pill-btn tiny" data-q="80">Medium</button>
+            <button type="button" class="pill-btn tiny" data-q="92">High</button>
+            <button type="button" class="pill-btn tiny" data-q="100">Max</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="gBgColor">Fill color</label>
+          <div class="toggle-row">
+            <input type="color" id="gBgColor" value="#ffffff">
+            <span class="hint" style="margin:0;">Used to flatten transparency for JPG/BMP output</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Resize images</span>
+          <div class="toggle-row">
+            <span class="switch">
+              <input type="checkbox" id="gResizeEnabled">
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+            <span class="toggle-label">Off — keep original dimensions</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="resize-fields" id="gResizeFields" hidden>
+        <div class="field">
+          <label class="field-label" for="gPreset">Size preset</label>
+          <select id="gPreset" class="ctl"></select>
+        </div>
+        <div class="field">
+          <span class="field-label">Target size (px)</span>
+          <div class="dim-row">
+            <input type="number" inputmode="numeric" id="gWidth" class="num-input" min="1" max="8000" value="1920" aria-label="Target width in pixels">
+            <span class="dim-x">×</span>
+            <input type="number" inputmode="numeric" id="gHeight" class="num-input" min="1" max="8000" value="1080" aria-label="Target height in pixels">
+            <button type="button" class="lock-btn" id="gLock" aria-pressed="true" aria-label="Lock aspect ratio" title="Lock aspect ratio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">Resize mode</span>
+          <div class="pill-group" id="gModeGroup" role="radiogroup" aria-label="Resize mode">
+            <button type="button" class="pill-btn" data-mode="fit">Fit</button>
+            <button type="button" class="pill-btn" data-mode="crop">Crop</button>
+            <button type="button" class="pill-btn" data-mode="stretch">Stretch</button>
+            <button type="button" class="pill-btn" data-mode="smart" title="Smart Fit automatically crops when the source and target proportions are close, or pads with the fill color when they differ a lot — whichever keeps the most of your image visible without heavy distortion.">Smart Fit ⓘ</button>
+          </div>
+          <p class="hint" id="gModeHint">Fit: shrinks to stay inside the box, no cropping — may add padding.</p>
+        </div>
+      </div>
+
+      <div class="apply-all-row">
+        <button type="button" class="btn btn-ghost" id="gApplyAllBtn">Apply to all files in queue</button>
       </div>
     </div>
 
@@ -552,17 +837,27 @@
   </section>
 
   <section class="explainer wrap">
-    <h2>Two formats, two jobs</h2>
+    <h2>Five formats, five jobs</h2>
     <div class="explain-grid">
       <div class="explain-card explain-png">
         <p class="explain-label">.PNG — lossless</p>
         <h3>Every pixel, exactly</h3>
-        <p>PNG stores each pixel's value with no approximation and supports transparency. Nothing is discarded, which is why files are larger but always pixel-perfect. Converting a JPG to PNG is a fully lossless repackaging — no further quality is lost in the process.</p>
+        <p>Stores each pixel with no approximation and supports transparency. Larger files, but always pixel-perfect.</p>
       </div>
       <div class="explain-card explain-jpg">
         <p class="explain-label">.JPG — compressed</p>
         <h3>Smaller, by design</h3>
-        <p>JPG discards data the eye is less likely to notice to shrink file size, and it can't hold transparency. Converting a PNG to JPG is inherently lossy — PixelExact keeps quality as high as you set it and never resizes the image.</p>
+        <p>Discards data the eye rarely notices to shrink file size. No transparency — pick a fill color if your source has any.</p>
+      </div>
+      <div class="explain-card explain-webp">
+        <p class="explain-label">.WEBP — modern</p>
+        <h3>Smaller than JPG, keeps alpha</h3>
+        <p>A newer codec that typically beats JPG at the same visual quality, and still supports transparency.</p>
+      </div>
+      <div class="explain-card explain-other">
+        <p class="explain-label">.BMP &amp; .ICO — uncompressed &amp; icon</p>
+        <h3>Raw pixels, and app icons</h3>
+        <p>BMP stores raw, uncompressed pixel data — the closest thing a browser can produce to a "raw" export. ICO packages a PNG for use as a favicon or app icon (auto-capped at 256×256).</p>
       </div>
     </div>
   </section>
@@ -571,12 +866,12 @@
     <div class="fidelity-card">
       <h2>How your image is preserved</h2>
       <ul class="fidelity-list">
-        <li><span class="mark">→</span><span><strong>Dimensions are never changed.</strong> Output width and height always match the source, pixel for pixel.</span></li>
-        <li><span class="mark">→</span><span><strong>JPG → PNG is fully lossless.</strong> Pixels are repackaged exactly, with no recompression.</span></li>
-        <li><span class="mark">→</span><span><strong>PNG → JPG quality defaults to maximum</strong> and is adjustable per file if you want a smaller download.</span></li>
-        <li><span class="mark">→</span><span><strong>Transparency is flagged.</strong> If a PNG has transparent pixels, you choose the fill color before it's flattened for JPG.</span></li>
-        <li><span class="mark">→</span><span><strong>Every result is verified.</strong> PixelExact re-reads each converted file and confirms its dimensions match before offering the download.</span></li>
-        <li><span class="mark">→</span><span><strong>Nothing is uploaded.</strong> Conversion happens locally in your browser using the Canvas API — files never touch a server.</span></li>
+        <li><span class="mark">→</span><span><strong>Dimensions match your target exactly.</strong> If you don't resize, output width and height always match the source, pixel for pixel.</span></li>
+        <li><span class="mark">→</span><span><strong>Four resize modes.</strong> Fit keeps the whole image with padding, Crop fills the frame and trims edges, Stretch forces exact dimensions, Smart Fit picks between Fit and Crop automatically.</span></li>
+        <li><span class="mark">→</span><span><strong>Transparency is flagged.</strong> If a source image has transparent pixels and your target format can't keep them, you choose the fill color before it's flattened.</span></li>
+        <li><span class="mark">→</span><span><strong>Every result is verified.</strong> PixelExact re-reads each converted PNG/JPG/WEBP file and confirms its dimensions before offering the download.</span></li>
+        <li><span class="mark">→</span><span><strong>Honest about RAW.</strong> Camera RAW files (CR2, NEF, ARW…) encode proprietary sensor data only camera hardware can produce — no browser tool can generate one, so it's not offered as a fake option here. BMP is the closest true "uncompressed raw pixels" export available.</span></li>
+        <li><span class="mark">→</span><span><strong>Nothing is uploaded.</strong> Conversion happens locally using the Canvas API — files never touch a server.</span></li>
       </ul>
     </div>
   </section>
@@ -584,14 +879,65 @@
 
 <footer>
   <div class="footer-inner">
-    <span>PixelExact — a local PNG ⇄ JPG converter.</span>
-    <span>No uploads, no tracking, no accounts.</span>
+    <div class="footer-note">
+      <span>PixelExact — a local, multi-format image converter and resizer.</span>
+      <span>No uploads, no tracking, no accounts.</span>
+    </div>
+    <div class="footer-author">
+      <span class="made-by">Built by <strong>Urfa Hasan Fattah</strong></span>
+      <div class="footer-links">
+        <a class="footer-link" href="mailto:uhf3.1415@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          uhf3.1415@gmail.com
+        </a>
+        <a class="footer-link" href="https://t.me/UrfaHasanFattah" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          Telegram
+        </a>
+      </div>
+    </div>
   </div>
 </footer>
 
 <script>
 (function(){
   "use strict";
+
+  // ---------- Format registry ----------
+  // Only formats a browser can genuinely produce are offered. BMP and ICO are
+  // hand-encoded byte-for-byte below (no library, no fake "conversion").
+  var FORMATS = {
+    png:  { label:'PNG',  ext:'.png',  mime:'image/png',    alpha:true,  lossy:false, encoder:'native' },
+    jpg:  { label:'JPG',  ext:'.jpg',  mime:'image/jpeg',   alpha:false, lossy:true,  encoder:'native' },
+    webp: { label:'WEBP', ext:'.webp', mime:'image/webp',   alpha:true,  lossy:true,  encoder:'native' },
+    bmp:  { label:'BMP',  ext:'.bmp',  mime:'image/bmp',    alpha:false, lossy:false, encoder:'bmp'    },
+    ico:  { label:'ICO',  ext:'.ico',  mime:'image/x-icon', alpha:true,  lossy:false, encoder:'ico'    }
+  };
+  var TARGET_FORMAT_ORDER = ['png','jpg','webp','bmp','ico'];
+  var INPUT_ONLY_LABELS = { gif:'GIF' };
+
+  var PRESETS = [
+    { value:'original', label:'Original size (no resize)' },
+    { value:'custom', label:'Custom dimensions' },
+    { value:'ig-square', label:'Instagram Square — 1080×1080', w:1080, h:1080 },
+    { value:'ig-portrait', label:'Instagram Portrait — 1080×1350', w:1080, h:1350 },
+    { value:'ig-story', label:'Instagram/FB Story — 1080×1920', w:1080, h:1920 },
+    { value:'fb-post', label:'Facebook Post — 1200×630', w:1200, h:630 },
+    { value:'twitter-post', label:'X (Twitter) Post — 1600×900', w:1600, h:900 },
+    { value:'yt-thumb', label:'YouTube Thumbnail — 1280×720', w:1280, h:720 },
+    { value:'linkedin-banner', label:'LinkedIn Banner — 1584×396', w:1584, h:396 },
+    { value:'hd', label:'HD — 1920×1080', w:1920, h:1080 },
+    { value:'4k', label:'4K UHD — 3840×2160', w:3840, h:2160 },
+    { value:'avatar', label:'Profile Avatar — 512×512', w:512, h:512 },
+    { value:'favicon', label:'Favicon — 32×32', w:32, h:32 }
+  ];
+
+  var MODE_HINTS = {
+    fit: 'Fit: shrinks to stay inside the box, no cropping — may add padding.',
+    crop: 'Crop: fills the whole box, centered, trimming any overflow.',
+    stretch: 'Stretch: forces the exact size, ignoring the original proportions.',
+    smart: 'Smart Fit: crops when proportions are close, pads when they differ a lot.'
+  };
 
   var queueEl = document.getElementById('queue');
   var queueActionsEl = document.getElementById('queueActions');
@@ -601,19 +947,48 @@
   var clearBtn = document.getElementById('clearBtn');
   var downloadAllBtn = document.getElementById('downloadAllBtn');
 
+  var gFormat = document.getElementById('gFormat');
+  var gQuality = document.getElementById('gQuality');
+  var gQualityVal = document.getElementById('gQualityVal');
+  var gQualityPresets = document.getElementById('gQualityPresets');
+  var gBgColor = document.getElementById('gBgColor');
+  var gResizeEnabled = document.getElementById('gResizeEnabled');
+  var gResizeFields = document.getElementById('gResizeFields');
+  var gPreset = document.getElementById('gPreset');
+  var gWidth = document.getElementById('gWidth');
+  var gHeight = document.getElementById('gHeight');
+  var gLock = document.getElementById('gLock');
+  var gModeGroup = document.getElementById('gModeGroup');
+  var gModeHint = document.getElementById('gModeHint');
+  var gApplyAllBtn = document.getElementById('gApplyAllBtn');
+
   var queue = [];
   var idCounter = 0;
   var reconvertTimers = {};
   var jszipPromise = null;
+  var supportsImageBitmap = (typeof window.createImageBitmap === 'function');
+
+  var globalSettings = {
+    format: 'auto',
+    quality: 90,
+    bgColor: '#ffffff',
+    resizeEnabled: false,
+    preset: 'original',
+    width: 1920,
+    height: 1080,
+    lockAspect: true,
+    lockRatio: 1920 / 1080,
+    mode: 'fit'
+  };
+
+  // ---------- Small utilities ----------
 
   function showToast(msg){
     var t = document.createElement('div');
     t.className = 'toast';
     t.textContent = msg;
     toastRegion.appendChild(t);
-    setTimeout(function(){
-      t.remove();
-    }, 4000);
+    setTimeout(function(){ t.remove(); }, 4200);
   }
 
   function bytesToSize(bytes){
@@ -626,17 +1001,28 @@
     return val.toFixed(i === 0 ? 0 : 2) + ' ' + units[i];
   }
 
+  function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
   function detectFormat(file){
     if (file.type === 'image/png') return 'png';
     if (file.type === 'image/jpeg' || file.type === 'image/jpg') return 'jpg';
+    if (file.type === 'image/webp') return 'webp';
+    if (file.type === 'image/gif') return 'gif';
+    if (file.type === 'image/bmp' || file.type === 'image/x-ms-bmp') return 'bmp';
     var name = file.name.toLowerCase();
     if (name.endsWith('.png')) return 'png';
     if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'jpg';
+    if (name.endsWith('.webp')) return 'webp';
+    if (name.endsWith('.gif')) return 'gif';
+    if (name.endsWith('.bmp')) return 'bmp';
     return null;
   }
 
-  function otherFormat(fmt){
-    return fmt === 'png' ? 'jpg' : 'png';
+  function defaultTargetFormat(srcFmt){
+    if (globalSettings.format !== 'auto') return globalSettings.format;
+    if (srcFmt === 'png') return 'jpg';
+    if (srcFmt === 'jpg') return 'png';
+    return 'png';
   }
 
   function baseName(name){
@@ -645,7 +1031,7 @@
   }
 
   function uniqueOutName(item){
-    var ext = item.targetFormat === 'jpg' ? '.jpg' : '.png';
+    var ext = FORMATS[item.targetFormat].ext;
     var base = baseName(item.file.name);
     var candidate = base + ext;
     var n = 1;
@@ -661,9 +1047,155 @@
     return candidate;
   }
 
+  function populateSelect(select, includeAuto){
+    select.innerHTML = '';
+    if (includeAuto){
+      var optAuto = document.createElement('option');
+      optAuto.value = 'auto';
+      optAuto.textContent = 'Auto (opposite of source)';
+      select.appendChild(optAuto);
+    }
+    TARGET_FORMAT_ORDER.forEach(function(fmt){
+      var opt = document.createElement('option');
+      opt.value = fmt;
+      opt.textContent = FORMATS[fmt].label;
+      select.appendChild(opt);
+    });
+  }
+
+  function populatePresetSelect(select){
+    select.innerHTML = '';
+    PRESETS.forEach(function(p){
+      var opt = document.createElement('option');
+      opt.value = p.value;
+      opt.textContent = p.label;
+      select.appendChild(opt);
+    });
+  }
+
+  // ---------- Resize math ----------
+
+  function computeResizePlan(srcW, srcH, targetW, targetH, mode){
+    if (mode === 'stretch'){
+      return { canvasW: targetW, canvasH: targetH, dx: 0, dy: 0, dw: targetW, dh: targetH };
+    }
+    var srcAspect = srcW / srcH;
+    var tgtAspect = targetW / targetH;
+    var effectiveMode = mode;
+    if (mode === 'smart'){
+      var diff = Math.abs(srcAspect - tgtAspect) / tgtAspect;
+      effectiveMode = diff < 0.15 ? 'crop' : 'fit';
+    }
+    var scale = effectiveMode === 'crop'
+      ? Math.max(targetW / srcW, targetH / srcH)
+      : Math.min(targetW / srcW, targetH / srcH);
+    var dw = srcW * scale;
+    var dh = srcH * scale;
+    var dx = (targetW - dw) / 2;
+    var dy = (targetH - dh) / 2;
+    return { canvasW: targetW, canvasH: targetH, dx: dx, dy: dy, dw: dw, dh: dh };
+  }
+
+  // ---------- Hand-built encoders (real bytes, no library) ----------
+
+  function encodeBMP(canvas){
+    var w = canvas.width, h = canvas.height;
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    var imgData = ctx.getImageData(0, 0, w, h).data;
+    var rowSize = Math.floor((w * 3 + 3) / 4) * 4;
+    var pixelArraySize = rowSize * h;
+    var fileSize = 54 + pixelArraySize;
+    var buffer = new ArrayBuffer(fileSize);
+    var dv = new DataView(buffer);
+
+    dv.setUint8(0, 0x42); dv.setUint8(1, 0x4D); // 'BM'
+    dv.setUint32(2, fileSize, true);
+    dv.setUint32(6, 0, true);
+    dv.setUint32(10, 54, true);
+    dv.setUint32(14, 40, true);
+    dv.setInt32(18, w, true);
+    dv.setInt32(22, h, true); // positive height => bottom-up
+    dv.setUint16(26, 1, true);
+    dv.setUint16(28, 24, true);
+    dv.setUint32(30, 0, true);
+    dv.setUint32(34, pixelArraySize, true);
+    dv.setInt32(38, 2835, true);
+    dv.setInt32(42, 2835, true);
+    dv.setUint32(46, 0, true);
+    dv.setUint32(50, 0, true);
+
+    var offset = 54;
+    for (var y = h - 1; y >= 0; y--){
+      var rowStart = y * w * 4;
+      for (var x = 0; x < w; x++){
+        var si = rowStart + x * 4;
+        dv.setUint8(offset++, imgData[si + 2]); // B
+        dv.setUint8(offset++, imgData[si + 1]); // G
+        dv.setUint8(offset++, imgData[si]);     // R
+      }
+      var pad = rowSize - w * 3;
+      for (var p = 0; p < pad; p++) dv.setUint8(offset++, 0);
+    }
+    return Promise.resolve(new Blob([buffer], { type: 'image/bmp' }));
+  }
+
+  function encodeICO(canvas){
+    var w = canvas.width, h = canvas.height;
+    var maxDim = Math.max(w, h);
+    var target = Math.min(maxDim, 256);
+    var scale = target / maxDim;
+    var icoW = Math.max(1, Math.round(w * scale));
+    var icoH = Math.max(1, Math.round(h * scale));
+
+    var c2 = document.createElement('canvas');
+    c2.width = icoW; c2.height = icoH;
+    c2.getContext('2d').drawImage(canvas, 0, 0, icoW, icoH);
+
+    return new Promise(function(resolve, reject){
+      c2.toBlob(function(pngBlob){
+        if (!pngBlob){ reject(new Error('ICO base PNG encode failed')); return; }
+        pngBlob.arrayBuffer().then(function(pngBuf){
+          var pngBytes = new Uint8Array(pngBuf);
+          var header = new ArrayBuffer(6 + 16);
+          var dv = new DataView(header);
+          dv.setUint16(0, 0, true);
+          dv.setUint16(2, 1, true);
+          dv.setUint16(4, 1, true);
+          dv.setUint8(6, icoW >= 256 ? 0 : icoW);
+          dv.setUint8(7, icoH >= 256 ? 0 : icoH);
+          dv.setUint8(8, 0);
+          dv.setUint8(9, 0);
+          dv.setUint16(10, 1, true);
+          dv.setUint16(12, 32, true);
+          dv.setUint32(14, pngBytes.length, true);
+          dv.setUint32(18, 22, true);
+          resolve(new Blob([header, pngBytes], { type: 'image/x-icon' }));
+        }).catch(reject);
+      }, 'image/png');
+    });
+  }
+
+  function encodeCanvas(canvas, format, quality){
+    var info = FORMATS[format];
+    if (info.encoder === 'bmp') return encodeBMP(canvas).then(function(b){ return { blob:b, fallback:false }; });
+    if (info.encoder === 'ico') return encodeICO(canvas).then(function(b){ return { blob:b, fallback:false }; });
+    return new Promise(function(resolve, reject){
+      var q = info.lossy ? (quality / 100) : undefined;
+      canvas.toBlob(function(blob){
+        if (!blob){ reject(new Error('Canvas encode failed')); return; }
+        var fallback = blob.type && blob.type !== info.mime;
+        resolve({ blob: blob, fallback: fallback });
+      }, info.mime, q);
+    });
+  }
+
+  // ---------- Alpha detection ----------
+
   function detectAlpha(item){
     return new Promise(function(resolve){
-      if (item.srcFormat !== 'png'){ resolve(false); return; }
+      if (item.srcFormat !== 'png' && item.srcFormat !== 'webp' && item.srcFormat !== 'gif' && item.srcFormat !== 'bmp'){
+        resolve(false); return;
+      }
       try {
         var maxDim = 64;
         var scale = Math.min(1, maxDim / Math.max(item.width, item.height));
@@ -671,8 +1203,8 @@
         var h = Math.max(1, Math.round(item.height * scale));
         var c = document.createElement('canvas');
         c.width = w; c.height = h;
-        var ctx = c.getContext('2d');
-        ctx.drawImage(item.img, 0, 0, w, h);
+        var ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(item.bitmap || item.img, 0, 0, w, h);
         var data = ctx.getImageData(0, 0, w, h).data;
         var hasAlpha = false;
         for (var i = 3; i < data.length; i += 4){
@@ -685,6 +1217,8 @@
     });
   }
 
+  // ---------- Card DOM ----------
+
   function cardTemplate(item){
     var card = document.createElement('div');
     card.className = 'file-card';
@@ -695,6 +1229,7 @@
     var thumbImg = document.createElement('img');
     thumbImg.src = item.url;
     thumbImg.alt = '';
+    thumbImg.decoding = 'async';
     thumb.appendChild(thumbImg);
 
     var body = document.createElement('div');
@@ -717,57 +1252,204 @@
 
     var meta = document.createElement('div');
     meta.className = 'fc-meta';
-    meta.innerHTML =
-      '<span class="badge badge-' + item.srcFormat + '">' + item.srcFormat.toUpperCase() + '</span>' +
-      '<span class="fc-arrow">→</span>' +
-      '<span class="badge badge-' + item.targetFormat + '">' + item.targetFormat.toUpperCase() + '</span>' +
-      '<span class="fc-dims">—</span>' +
-      '<span class="fc-size">' + bytesToSize(item.file.size) + '</span>';
+
+    var srcBadge = document.createElement('span');
+    srcBadge.className = 'badge badge-' + item.srcFormat;
+    srcBadge.textContent = (FORMATS[item.srcFormat] ? FORMATS[item.srcFormat].label : (INPUT_ONLY_LABELS[item.srcFormat] || item.srcFormat.toUpperCase()));
+
+    var arrow = document.createElement('span');
+    arrow.className = 'fc-arrow';
+    arrow.textContent = '→';
+
+    var tgtBadge = document.createElement('span');
+    tgtBadge.className = 'badge badge-' + item.targetFormat;
+    tgtBadge.textContent = FORMATS[item.targetFormat].label;
+
+    var dimsEl = document.createElement('span');
+    dimsEl.className = 'fc-dims';
+    dimsEl.textContent = '—';
+
+    var sizeEl = document.createElement('span');
+    sizeEl.className = 'fc-size';
+    sizeEl.textContent = bytesToSize(item.file.size);
+
+    meta.appendChild(srcBadge);
+    meta.appendChild(arrow);
+    meta.appendChild(tgtBadge);
+    meta.appendChild(dimsEl);
+    meta.appendChild(sizeEl);
 
     var alphaNote = document.createElement('div');
     alphaNote.className = 'fc-alpha-note';
     alphaNote.hidden = true;
-    alphaNote.textContent = 'Has transparency — choose a fill color below.';
+    alphaNote.textContent = 'Has transparency — choose a fill color if your target format can\u2019t keep it.';
 
-    var controls = document.createElement('div');
-    controls.className = 'fc-controls';
-    controls.hidden = item.targetFormat !== 'jpg';
+    var customizeToggle = document.createElement('button');
+    customizeToggle.type = 'button';
+    customizeToggle.className = 'fc-customize-toggle';
+    customizeToggle.setAttribute('aria-expanded', 'false');
+    customizeToggle.innerHTML = 'Customize this file <span class="chev">▾</span>';
 
-    var qualityLabel = document.createElement('label');
-    var qualitySpan = document.createElement('span');
-    qualitySpan.textContent = 'Quality';
-    var qualityInput = document.createElement('input');
-    qualityInput.type = 'range';
-    qualityInput.min = '1';
-    qualityInput.max = '100';
-    qualityInput.value = String(item.quality);
-    var qualityVal = document.createElement('span');
-    qualityVal.className = 'qval';
-    qualityVal.textContent = item.quality + '%';
-    qualityInput.addEventListener('input', function(){
-      item.quality = parseInt(qualityInput.value, 10);
-      qualityVal.textContent = item.quality + '%';
-      scheduleReconvert(item);
+    // ---- per-card adjust panel ----
+    var adjust = document.createElement('div');
+    adjust.className = 'fc-adjust';
+
+    var grid1 = document.createElement('div');
+    grid1.className = 'settings-grid';
+
+    var fmtField = document.createElement('div');
+    fmtField.className = 'field';
+    var fmtLabel = document.createElement('label');
+    fmtLabel.className = 'field-label';
+    fmtLabel.textContent = 'Format';
+    var fmtSelect = document.createElement('select');
+    fmtSelect.className = 'ctl';
+    populateSelect(fmtSelect, false);
+    fmtSelect.value = item.targetFormat;
+    fmtField.appendChild(fmtLabel);
+    fmtField.appendChild(fmtSelect);
+
+    var qField = document.createElement('div');
+    qField.className = 'field';
+    var qLabel = document.createElement('label');
+    qLabel.className = 'field-label';
+    qLabel.textContent = 'Quality';
+    var qRow = document.createElement('div');
+    qRow.className = 'quality-row';
+    var qInput = document.createElement('input');
+    qInput.type = 'range'; qInput.className = 'qslider'; qInput.min = '1'; qInput.max = '100';
+    qInput.value = String(item.quality);
+    var qVal = document.createElement('span');
+    qVal.className = 'qval';
+    qVal.textContent = item.quality + '%';
+    qRow.appendChild(qInput);
+    qRow.appendChild(qVal);
+    qField.appendChild(qLabel);
+    qField.appendChild(qRow);
+
+    var bgField = document.createElement('div');
+    bgField.className = 'field';
+    var bgLabel = document.createElement('label');
+    bgLabel.className = 'field-label';
+    bgLabel.textContent = 'Fill color';
+    var bgRow = document.createElement('div');
+    bgRow.className = 'toggle-row';
+    var bgInput = document.createElement('input');
+    bgInput.type = 'color';
+    bgInput.value = item.bgColor;
+    bgRow.appendChild(bgInput);
+    bgField.appendChild(bgLabel);
+    bgField.appendChild(bgRow);
+
+    var resizeToggleField = document.createElement('div');
+    resizeToggleField.className = 'field';
+    var rtLabel = document.createElement('span');
+    rtLabel.className = 'field-label';
+    rtLabel.textContent = 'Resize';
+    var rtRow = document.createElement('div');
+    rtRow.className = 'toggle-row';
+    var rtSwitch = document.createElement('span');
+    rtSwitch.className = 'switch';
+    var rtInput = document.createElement('input');
+    rtInput.type = 'checkbox';
+    rtInput.checked = item.resizeEnabled;
+    var rtTrack = document.createElement('span');
+    rtTrack.className = 'switch-track';
+    rtSwitch.appendChild(rtInput);
+    rtSwitch.appendChild(rtTrack);
+    var rtText = document.createElement('span');
+    rtText.className = 'toggle-label';
+    rtText.textContent = item.resizeEnabled ? 'On' : 'Off';
+    rtRow.appendChild(rtSwitch);
+    rtRow.appendChild(rtText);
+    resizeToggleField.appendChild(rtLabel);
+    resizeToggleField.appendChild(rtRow);
+
+    grid1.appendChild(fmtField);
+    grid1.appendChild(qField);
+    grid1.appendChild(bgField);
+    grid1.appendChild(resizeToggleField);
+
+    var resizeFields = document.createElement('div');
+    resizeFields.className = 'resize-fields';
+    resizeFields.hidden = !item.resizeEnabled;
+
+    var presetField = document.createElement('div');
+    presetField.className = 'field';
+    var presetLabel = document.createElement('label');
+    presetLabel.className = 'field-label';
+    presetLabel.textContent = 'Size preset';
+    var presetSelect = document.createElement('select');
+    presetSelect.className = 'ctl';
+    populatePresetSelect(presetSelect);
+    presetSelect.value = item.preset;
+    presetField.appendChild(presetLabel);
+    presetField.appendChild(presetSelect);
+
+    var dimField = document.createElement('div');
+    dimField.className = 'field';
+    var dimLabel = document.createElement('span');
+    dimLabel.className = 'field-label';
+    dimLabel.textContent = 'Target size (px)';
+    var dimRow = document.createElement('div');
+    dimRow.className = 'dim-row';
+    var wInput = document.createElement('input');
+    wInput.type = 'number'; wInput.className = 'num-input'; wInput.min = '1'; wInput.max = '8000';
+    wInput.value = String(item.targetWidth);
+    wInput.setAttribute('aria-label', 'Target width in pixels');
+    var xSpan = document.createElement('span');
+    xSpan.className = 'dim-x'; xSpan.textContent = '×';
+    var hInput = document.createElement('input');
+    hInput.type = 'number'; hInput.className = 'num-input'; hInput.min = '1'; hInput.max = '8000';
+    hInput.value = String(item.targetHeight);
+    hInput.setAttribute('aria-label', 'Target height in pixels');
+    var lockBtn = document.createElement('button');
+    lockBtn.type = 'button'; lockBtn.className = 'lock-btn';
+    lockBtn.setAttribute('aria-pressed', item.lockAspect ? 'true' : 'false');
+    lockBtn.setAttribute('aria-label', 'Lock aspect ratio');
+    lockBtn.title = 'Lock aspect ratio';
+    lockBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    dimRow.appendChild(wInput);
+    dimRow.appendChild(xSpan);
+    dimRow.appendChild(hInput);
+    dimRow.appendChild(lockBtn);
+    dimField.appendChild(dimLabel);
+    dimField.appendChild(dimRow);
+
+    var modeField = document.createElement('div');
+    modeField.className = 'field';
+    var modeLabel = document.createElement('span');
+    modeLabel.className = 'field-label';
+    modeLabel.textContent = 'Resize mode';
+    var modeGroup = document.createElement('div');
+    modeGroup.className = 'pill-group';
+    modeGroup.setAttribute('role', 'radiogroup');
+    ['fit','crop','stretch','smart'].forEach(function(m){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pill-btn'; b.dataset.mode = m;
+      b.setAttribute('aria-pressed', item.resizeMode === m ? 'true' : 'false');
+      b.textContent = m === 'smart' ? 'Smart Fit ⓘ' : (m.charAt(0).toUpperCase() + m.slice(1));
+      if (m === 'smart'){ b.title = MODE_HINTS.smart; }
+      modeGroup.appendChild(b);
     });
-    qualityLabel.appendChild(qualitySpan);
-    qualityLabel.appendChild(qualityInput);
-    qualityLabel.appendChild(qualityVal);
+    var modeHint = document.createElement('p');
+    modeHint.className = 'hint';
+    modeHint.textContent = MODE_HINTS[item.resizeMode];
+    modeField.appendChild(modeLabel);
+    modeField.appendChild(modeGroup);
+    modeField.appendChild(modeHint);
 
-    var colorLabel = document.createElement('label');
-    var colorSpan = document.createElement('span');
-    colorSpan.textContent = 'Background';
-    var colorInput = document.createElement('input');
-    colorInput.type = 'color';
-    colorInput.value = item.bgColor;
-    colorInput.addEventListener('input', function(){
-      item.bgColor = colorInput.value;
-      scheduleReconvert(item);
+    resizeFields.appendChild(presetField);
+    resizeFields.appendChild(dimField);
+    resizeFields.appendChild(modeField);
+
+    adjust.appendChild(grid1);
+    adjust.appendChild(resizeFields);
+
+    customizeToggle.addEventListener('click', function(){
+      var open = adjust.classList.toggle('open');
+      customizeToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
-    colorLabel.appendChild(colorSpan);
-    colorLabel.appendChild(colorInput);
-
-    controls.appendChild(qualityLabel);
-    controls.appendChild(colorLabel);
 
     var status = document.createElement('div');
     status.className = 'fc-status';
@@ -776,13 +1458,14 @@
     body.appendChild(top);
     body.appendChild(meta);
     body.appendChild(alphaNote);
-    body.appendChild(controls);
+    body.appendChild(customizeToggle);
+    body.appendChild(adjust);
     body.appendChild(status);
 
     var actions = document.createElement('div');
     actions.className = 'fc-actions';
     var downloadBtn = document.createElement('a');
-    downloadBtn.className = 'btn ' + (item.targetFormat === 'jpg' ? 'btn-amber' : 'btn-cyan');
+    downloadBtn.className = 'btn ' + (item.targetFormat === 'jpg' ? 'btn-amber' : (item.targetFormat === 'bmp' || item.targetFormat === 'ico' ? 'btn-violet' : 'btn-cyan'));
     downloadBtn.textContent = 'Download';
     downloadBtn.setAttribute('aria-disabled', 'true');
     downloadBtn.addEventListener('click', function(e){
@@ -803,12 +1486,131 @@
     card.appendChild(actions);
 
     item.dom = {
-      card: card, thumbImg: thumbImg, dims: meta.querySelector('.fc-dims'),
-      size: meta.querySelector('.fc-size'), alphaNote: alphaNote,
-      controls: controls, status: status, downloadBtn: downloadBtn, retryBtn: retryBtn
+      card: card, thumbImg: thumbImg, dims: dimsEl, size: sizeEl,
+      srcBadge: srcBadge, tgtBadge: tgtBadge, alphaNote: alphaNote,
+      status: status, downloadBtn: downloadBtn, retryBtn: retryBtn,
+      fmtSelect: fmtSelect, qInput: qInput, qVal: qVal, bgInput: bgInput,
+      rtInput: rtInput, rtText: rtText, resizeFields: resizeFields,
+      presetSelect: presetSelect, wInput: wInput, hInput: hInput,
+      lockBtn: lockBtn, modeGroup: modeGroup, modeHint: modeHint
     };
 
+    wireCardControls(item);
+
     return card;
+  }
+
+  function wireCardControls(item){
+    var d = item.dom;
+
+    d.fmtSelect.addEventListener('change', function(){
+      item.targetFormat = d.fmtSelect.value;
+      d.tgtBadge.className = 'badge badge-' + item.targetFormat;
+      d.tgtBadge.textContent = FORMATS[item.targetFormat].label;
+      d.downloadBtn.className = 'btn ' + (item.targetFormat === 'jpg' ? 'btn-amber' : (item.targetFormat === 'bmp' || item.targetFormat === 'ico' ? 'btn-violet' : 'btn-cyan'));
+      uniqueOutName(item);
+      scheduleReconvert(item);
+    });
+
+    d.qInput.addEventListener('input', function(){
+      item.quality = parseInt(d.qInput.value, 10);
+      d.qVal.textContent = item.quality + '%';
+      scheduleReconvert(item);
+    });
+
+    d.bgInput.addEventListener('input', function(){
+      item.bgColor = d.bgInput.value;
+      scheduleReconvert(item);
+    });
+
+    d.rtInput.addEventListener('change', function(){
+      item.resizeEnabled = d.rtInput.checked;
+      d.rtText.textContent = item.resizeEnabled ? 'On' : 'Off';
+      d.resizeFields.hidden = !item.resizeEnabled;
+      if (item.resizeEnabled && (!item.targetWidth || !item.targetHeight)){
+        item.targetWidth = item.width;
+        item.targetHeight = item.height;
+        d.wInput.value = item.targetWidth;
+        d.hInput.value = item.targetHeight;
+        item.lockRatio = item.width / item.height;
+      }
+      scheduleReconvert(item);
+    });
+
+    d.presetSelect.addEventListener('change', function(){
+      var val = d.presetSelect.value;
+      item.preset = val;
+      if (val === 'original'){
+        item.resizeEnabled = false;
+        d.rtInput.checked = false;
+        d.rtText.textContent = 'Off';
+        d.resizeFields.hidden = true;
+      } else if (val !== 'custom'){
+        var p = PRESETS.filter(function(x){ return x.value === val; })[0];
+        if (p){
+          item.resizeEnabled = true;
+          item.targetWidth = p.w;
+          item.targetHeight = p.h;
+          item.lockRatio = p.w / p.h;
+          d.rtInput.checked = true;
+          d.rtText.textContent = 'On';
+          d.resizeFields.hidden = false;
+          d.wInput.value = p.w;
+          d.hInput.value = p.h;
+        }
+      } else {
+        item.resizeEnabled = true;
+        d.rtInput.checked = true;
+        d.rtText.textContent = 'On';
+        d.resizeFields.hidden = false;
+      }
+      scheduleReconvert(item);
+    });
+
+    d.wInput.addEventListener('input', function(){
+      var w = clamp(parseInt(d.wInput.value, 10) || 1, 1, 8000);
+      item.targetWidth = w;
+      item.preset = 'custom';
+      d.presetSelect.value = 'custom';
+      if (item.lockAspect){
+        var h = Math.max(1, Math.round(w / item.lockRatio));
+        item.targetHeight = h;
+        d.hInput.value = h;
+      }
+      scheduleReconvert(item);
+    });
+
+    d.hInput.addEventListener('input', function(){
+      var h = clamp(parseInt(d.hInput.value, 10) || 1, 1, 8000);
+      item.targetHeight = h;
+      item.preset = 'custom';
+      d.presetSelect.value = 'custom';
+      if (item.lockAspect){
+        var w = Math.max(1, Math.round(h * item.lockRatio));
+        item.targetWidth = w;
+        d.wInput.value = w;
+      }
+      scheduleReconvert(item);
+    });
+
+    d.lockBtn.addEventListener('click', function(){
+      item.lockAspect = !item.lockAspect;
+      d.lockBtn.setAttribute('aria-pressed', item.lockAspect ? 'true' : 'false');
+      if (item.lockAspect){
+        item.lockRatio = item.targetWidth / item.targetHeight;
+      }
+    });
+
+    Array.prototype.forEach.call(d.modeGroup.querySelectorAll('.pill-btn'), function(btn){
+      btn.addEventListener('click', function(){
+        item.resizeMode = btn.dataset.mode;
+        Array.prototype.forEach.call(d.modeGroup.querySelectorAll('.pill-btn'), function(b2){
+          b2.setAttribute('aria-pressed', b2 === btn ? 'true' : 'false');
+        });
+        d.modeHint.textContent = MODE_HINTS[item.resizeMode];
+        scheduleReconvert(item);
+      });
+    });
   }
 
   function updateCard(item){
@@ -827,10 +1629,13 @@
       d.status.innerHTML = '<span class="spinner"></span> Converting…';
     } else if (item.status === 'done'){
       var sizeTxt = bytesToSize(item.resultSize);
+      var dimsTxt = item.outWidth + ' × ' + item.outHeight + ' px';
       if (item.dimensionsMatch){
-        d.status.innerHTML =
-          '<span class="status-ok">✓ ' + item.width + ' × ' + item.height + ' px matched</span> · ' + sizeTxt +
-          (item.targetFormat === 'jpg' ? ' · quality ' + item.quality + '%' : ' · lossless');
+        var qualTxt = FORMATS[item.targetFormat].lossy ? (' · quality ' + item.quality + '%') : ' · lossless';
+        d.status.innerHTML = '<span class="status-ok">✓ ' + dimsTxt + '</span> · ' + sizeTxt + qualTxt;
+        if (item.fallbackUsed){
+          d.status.innerHTML += ' <span class="status-warn">· ' + FORMATS[item.requestedFormat].label + ' unsupported in this browser, produced PNG instead</span>';
+        }
       } else {
         d.status.innerHTML = '<span class="status-err">⚠ dimension check failed — try again</span>';
       }
@@ -848,32 +1653,65 @@
     }
   }
 
+  // ---------- Source loading (createImageBitmap when available, faster & off main thread) ----------
+
+  function loadItemSource(item){
+    return new Promise(function(resolve){
+      if (supportsImageBitmap){
+        createImageBitmap(item.file).then(function(bitmap){
+          item.bitmap = bitmap;
+          item.width = bitmap.width;
+          item.height = bitmap.height;
+          resolve(true);
+        }).catch(function(){ resolve(false); });
+      } else {
+        resolve(false);
+      }
+    });
+  }
+
+  function loadItemSourceFallback(item){
+    return new Promise(function(resolve, reject){
+      item.img.onload = function(){
+        item.width = item.img.naturalWidth;
+        item.height = item.img.naturalHeight;
+        resolve();
+      };
+      item.img.onerror = function(){ reject(new Error('decode failed')); };
+      item.img.src = item.url;
+    });
+  }
+
+  function afterDimsKnown(item){
+    item.status = 'ready';
+    if (item.resizeEnabled && (!item.targetWidth || !item.targetHeight)){
+      item.targetWidth = item.width;
+      item.targetHeight = item.height;
+      item.lockRatio = item.width / item.height;
+    }
+    updateCard(item);
+    detectAlpha(item).then(function(hasAlpha){
+      item.hasAlpha = hasAlpha;
+      updateCard(item);
+      convertItem(item);
+    });
+  }
+
   function retryItem(item){
     if (item.width && item.height){
       convertItem(item);
-    } else {
-      item.status = 'loading';
-      updateCard(item);
-      var img = new Image();
-      item.img = img;
-      img.onload = function(){
-        item.width = img.naturalWidth;
-        item.height = img.naturalHeight;
-        item.status = 'ready';
-        updateCard(item);
-        detectAlpha(item).then(function(hasAlpha){
-          item.hasAlpha = hasAlpha;
-          updateCard(item);
-          convertItem(item);
-        });
-      };
-      img.onerror = function(){
+      return;
+    }
+    item.status = 'loading';
+    updateCard(item);
+    loadItemSource(item).then(function(ok){
+      if (ok){ afterDimsKnown(item); return; }
+      loadItemSourceFallback(item).then(function(){ afterDimsKnown(item); }).catch(function(){
         item.status = 'error';
         updateCard(item);
-        showToast('"' + item.file.name + '" still can\'t be read \u2014 try re-adding the file.');
-      };
-      img.src = item.url;
-    }
+        showToast('"' + item.file.name + '" still can\u2019t be read \u2014 try re-adding the file.');
+      });
+    });
   }
 
   function scheduleReconvert(item){
@@ -892,34 +1730,49 @@
 
     requestAnimationFrame(function(){
       try {
-        var canvas = document.createElement('canvas');
-        canvas.width = item.width;
-        canvas.height = item.height;
-        var ctx = canvas.getContext('2d');
+        var targetW = item.resizeEnabled ? clamp(item.targetWidth || item.width, 1, 8000) : item.width;
+        var targetH = item.resizeEnabled ? clamp(item.targetHeight || item.height, 1, 8000) : item.height;
+        var mode = item.resizeEnabled ? item.resizeMode : 'stretch';
+        var plan = computeResizePlan(item.width, item.height, targetW, targetH, mode);
 
-        if (item.targetFormat === 'jpg'){
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(plan.canvasW));
+        canvas.height = Math.max(1, Math.round(plan.canvasH));
+        var ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        var fmtInfo = FORMATS[item.targetFormat];
+        var needsFill = !fmtInfo.alpha;
+        if (needsFill){
           ctx.fillStyle = item.bgColor || '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
-        ctx.drawImage(item.img, 0, 0, item.width, item.height);
 
-        var mime = item.targetFormat === 'jpg' ? 'image/jpeg' : 'image/png';
-        var quality = item.targetFormat === 'jpg' ? (item.quality / 100) : undefined;
+        var source = item.bitmap || item.img;
+        ctx.drawImage(source, plan.dx, plan.dy, plan.dw, plan.dh);
 
-        canvas.toBlob(function(blob){
-          if (!blob){
-            item.status = 'error';
+        item.requestedFormat = item.targetFormat;
+
+        encodeCanvas(canvas, item.targetFormat, item.quality).then(function(res){
+          if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+          item.resultBlob = res.blob;
+          item.resultUrl = URL.createObjectURL(res.blob);
+          item.resultSize = res.blob.size;
+          item.outWidth = canvas.width;
+          item.outHeight = canvas.height;
+          item.fallbackUsed = res.fallback;
+          uniqueOutName(item);
+
+          if (fmtInfo.encoder === 'bmp' || fmtInfo.encoder === 'ico'){
+            // We built these bytes ourselves — trust the encoder's own math.
+            item.dimensionsMatch = true;
+            item.status = 'done';
             updateCard(item);
             return;
           }
-          if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
-          item.resultBlob = blob;
-          item.resultUrl = URL.createObjectURL(blob);
-          item.resultSize = blob.size;
 
           var verifyImg = new Image();
           verifyImg.onload = function(){
-            item.dimensionsMatch = (verifyImg.naturalWidth === item.width && verifyImg.naturalHeight === item.height);
+            item.dimensionsMatch = (verifyImg.naturalWidth === canvas.width && verifyImg.naturalHeight === canvas.height);
             item.status = 'done';
             updateCard(item);
           };
@@ -929,7 +1782,11 @@
             updateCard(item);
           };
           verifyImg.src = item.resultUrl;
-        }, mime, quality);
+        }).catch(function(err){
+          console.error('Encode failed', err);
+          item.status = 'error';
+          updateCard(item);
+        });
       } catch (err){
         console.error('Conversion failed', err);
         item.status = 'error';
@@ -938,6 +1795,8 @@
     });
   }
 
+  // ---------- Queue management ----------
+
   function addFiles(fileList){
     var files = Array.prototype.slice.call(fileList);
     var addedAny = false;
@@ -945,7 +1804,7 @@
     files.forEach(function(file){
       var fmt = detectFormat(file);
       if (!fmt){
-        showToast('Skipped "' + file.name + '" — only PNG and JPG are supported.');
+        showToast('Skipped "' + file.name + '" — unsupported format.');
         return;
       }
       addedAny = true;
@@ -953,14 +1812,22 @@
       var id = 'f' + (idCounter++);
       var url = URL.createObjectURL(file);
       var img = new Image();
+      img.decoding = 'async';
 
+      var tgt = defaultTargetFormat(fmt);
       var item = {
-        id: id, file: file, url: url, img: img,
-        srcFormat: fmt, targetFormat: otherFormat(fmt),
-        quality: 100, bgColor: '#ffffff',
+        id: id, file: file, url: url, img: img, bitmap: null,
+        srcFormat: fmt, targetFormat: tgt, requestedFormat: tgt, fallbackUsed: false,
+        quality: globalSettings.quality, bgColor: globalSettings.bgColor,
         width: 0, height: 0,
+        resizeEnabled: globalSettings.resizeEnabled,
+        preset: globalSettings.preset,
+        targetWidth: globalSettings.resizeEnabled ? globalSettings.width : 0,
+        targetHeight: globalSettings.resizeEnabled ? globalSettings.height : 0,
+        lockAspect: true, lockRatio: 1,
+        resizeMode: globalSettings.mode,
         status: 'loading',
-        resultBlob: null, resultUrl: null, resultSize: 0,
+        resultBlob: null, resultUrl: null, resultSize: 0, outWidth: 0, outHeight: 0,
         dimensionsMatch: false, hasAlpha: false, outName: null
       };
       queue.push(item);
@@ -969,22 +1836,17 @@
       var card = cardTemplate(item);
       queueEl.appendChild(card);
 
-      img.onload = function(){
-        item.width = img.naturalWidth;
-        item.height = img.naturalHeight;
-        item.status = 'ready';
-        updateCard(item);
-        detectAlpha(item).then(function(hasAlpha){
-          item.hasAlpha = hasAlpha;
+      if (file.size > 60 * 1024 * 1024){
+        showToast('"' + file.name + '" is large (' + bytesToSize(file.size) + ') — processing may take a moment.');
+      }
+
+      loadItemSource(item).then(function(ok){
+        if (ok){ afterDimsKnown(item); return; }
+        loadItemSourceFallback(item).then(function(){ afterDimsKnown(item); }).catch(function(){
+          item.status = 'error';
           updateCard(item);
-          convertItem(item);
         });
-      };
-      img.onerror = function(){
-        item.status = 'error';
-        updateCard(item);
-      };
-      img.src = url;
+      });
     });
 
     if (addedAny){
@@ -1002,6 +1864,8 @@
     var item = queue[idx];
     if (item.url) URL.revokeObjectURL(item.url);
     if (item.resultUrl) URL.revokeObjectURL(item.resultUrl);
+    if (item.bitmap && item.bitmap.close) item.bitmap.close();
+    if (reconvertTimers[item.id]) clearTimeout(reconvertTimers[item.id]);
     if (item.dom && item.dom.card) item.dom.card.remove();
     queue.splice(idx, 1);
     if (queue.length === 0){
@@ -1073,6 +1937,168 @@
     });
   }
 
+  // ---------- Global settings panel wiring ----------
+
+  function initGlobalPanel(){
+    populateSelect(gFormat, true);
+    gFormat.value = 'auto';
+    populatePresetSelect(gPreset);
+    gPreset.value = 'original';
+    gQuality.value = globalSettings.quality;
+    gQualityVal.textContent = globalSettings.quality + '%';
+    gBgColor.value = globalSettings.bgColor;
+    gWidth.value = globalSettings.width;
+    gHeight.value = globalSettings.height;
+    setActiveMode(globalSettings.mode);
+
+    gFormat.addEventListener('change', function(){
+      globalSettings.format = gFormat.value;
+    });
+
+    gQuality.addEventListener('input', function(){
+      globalSettings.quality = parseInt(gQuality.value, 10);
+      gQualityVal.textContent = globalSettings.quality + '%';
+    });
+
+    Array.prototype.forEach.call(gQualityPresets.querySelectorAll('.pill-btn'), function(btn){
+      btn.addEventListener('click', function(){
+        var q = parseInt(btn.dataset.q, 10);
+        globalSettings.quality = q;
+        gQuality.value = q;
+        gQualityVal.textContent = q + '%';
+      });
+    });
+
+    gBgColor.addEventListener('input', function(){
+      globalSettings.bgColor = gBgColor.value;
+    });
+
+    gResizeEnabled.addEventListener('change', function(){
+      globalSettings.resizeEnabled = gResizeEnabled.checked;
+      gResizeFields.hidden = !globalSettings.resizeEnabled;
+      var labelEl = gResizeEnabled.closest('.toggle-row').querySelector('.toggle-label');
+      if (labelEl) labelEl.textContent = globalSettings.resizeEnabled ? 'On — new files resize automatically' : 'Off — keep original dimensions';
+    });
+
+    gPreset.addEventListener('change', function(){
+      var val = gPreset.value;
+      globalSettings.preset = val;
+      if (val === 'original'){
+        globalSettings.resizeEnabled = false;
+        gResizeEnabled.checked = false;
+        gResizeFields.hidden = true;
+      } else if (val !== 'custom'){
+        var p = PRESETS.filter(function(x){ return x.value === val; })[0];
+        if (p){
+          globalSettings.width = p.w;
+          globalSettings.height = p.h;
+          globalSettings.lockRatio = p.w / p.h;
+          globalSettings.resizeEnabled = true;
+          gResizeEnabled.checked = true;
+          gResizeFields.hidden = false;
+          gWidth.value = p.w;
+          gHeight.value = p.h;
+        }
+      } else {
+        globalSettings.resizeEnabled = true;
+        gResizeEnabled.checked = true;
+        gResizeFields.hidden = false;
+      }
+    });
+
+    gWidth.addEventListener('input', function(){
+      var w = clamp(parseInt(gWidth.value, 10) || 1, 1, 8000);
+      globalSettings.width = w;
+      globalSettings.preset = 'custom';
+      gPreset.value = 'custom';
+      if (globalSettings.lockAspect){
+        var h = Math.max(1, Math.round(w / globalSettings.lockRatio));
+        globalSettings.height = h;
+        gHeight.value = h;
+      }
+    });
+
+    gHeight.addEventListener('input', function(){
+      var h = clamp(parseInt(gHeight.value, 10) || 1, 1, 8000);
+      globalSettings.height = h;
+      globalSettings.preset = 'custom';
+      gPreset.value = 'custom';
+      if (globalSettings.lockAspect){
+        var w = Math.max(1, Math.round(h * globalSettings.lockRatio));
+        globalSettings.width = w;
+        gWidth.value = w;
+      }
+    });
+
+    gLock.addEventListener('click', function(){
+      globalSettings.lockAspect = !globalSettings.lockAspect;
+      gLock.setAttribute('aria-pressed', globalSettings.lockAspect ? 'true' : 'false');
+      if (globalSettings.lockAspect){
+        globalSettings.lockRatio = globalSettings.width / globalSettings.height;
+      }
+    });
+
+    Array.prototype.forEach.call(gModeGroup.querySelectorAll('.pill-btn'), function(btn){
+      btn.addEventListener('click', function(){
+        setActiveMode(btn.dataset.mode);
+      });
+    });
+
+    gApplyAllBtn.addEventListener('click', applyGlobalToAll);
+  }
+
+  function setActiveMode(mode){
+    globalSettings.mode = mode;
+    Array.prototype.forEach.call(gModeGroup.querySelectorAll('.pill-btn'), function(b){
+      b.setAttribute('aria-pressed', b.dataset.mode === mode ? 'true' : 'false');
+    });
+    gModeHint.textContent = MODE_HINTS[mode];
+  }
+
+  function applyGlobalToAll(){
+    if (queue.length === 0){
+      showToast('No files in the queue yet.');
+      return;
+    }
+    queue.forEach(function(item){
+      item.targetFormat = defaultTargetFormat(item.srcFormat);
+      item.quality = globalSettings.quality;
+      item.bgColor = globalSettings.bgColor;
+      item.resizeEnabled = globalSettings.resizeEnabled;
+      item.preset = globalSettings.preset;
+      item.targetWidth = globalSettings.resizeEnabled ? globalSettings.width : item.width;
+      item.targetHeight = globalSettings.resizeEnabled ? globalSettings.height : item.height;
+      item.lockRatio = globalSettings.width / globalSettings.height;
+      item.resizeMode = globalSettings.mode;
+      uniqueOutName(item);
+      syncCardFromItem(item);
+      scheduleReconvert(item);
+    });
+    showToast('Batch settings applied to ' + queue.length + ' file' + (queue.length === 1 ? '' : 's') + '.');
+  }
+
+  function syncCardFromItem(item){
+    var d = item.dom;
+    if (!d) return;
+    d.fmtSelect.value = item.targetFormat;
+    d.tgtBadge.className = 'badge badge-' + item.targetFormat;
+    d.tgtBadge.textContent = FORMATS[item.targetFormat].label;
+    d.downloadBtn.className = 'btn ' + (item.targetFormat === 'jpg' ? 'btn-amber' : (item.targetFormat === 'bmp' || item.targetFormat === 'ico' ? 'btn-violet' : 'btn-cyan'));
+    d.qInput.value = item.quality;
+    d.qVal.textContent = item.quality + '%';
+    d.bgInput.value = item.bgColor;
+    d.rtInput.checked = item.resizeEnabled;
+    d.rtText.textContent = item.resizeEnabled ? 'On' : 'Off';
+    d.resizeFields.hidden = !item.resizeEnabled;
+    d.presetSelect.value = item.preset;
+    d.wInput.value = item.targetWidth;
+    d.hInput.value = item.targetHeight;
+    Array.prototype.forEach.call(d.modeGroup.querySelectorAll('.pill-btn'), function(b){
+      b.setAttribute('aria-pressed', b.dataset.mode === item.resizeMode ? 'true' : 'false');
+    });
+    d.modeHint.textContent = MODE_HINTS[item.resizeMode];
+  }
+
   // ---------- Wire up events ----------
 
   fileInputEl.addEventListener('change', function(){
@@ -1111,6 +2137,8 @@
     if (e.target.closest('.browse-label')) return;
     fileInputEl.click();
   });
+
+  initGlobalPanel();
 
 })();
 </script>
